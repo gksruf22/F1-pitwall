@@ -3,6 +3,7 @@
 import { parseArgs } from 'node:util';
 import { pool } from '../server/db.js';
 import { getJolpica, toMs } from './lib/jolpica.js';
+import { createNotifications } from '../server/services/notifications.js';
 
 const { values } = parseArgs({
   options: { year: { type: 'string' }, round: { type: 'string' }, refresh: { type: 'boolean' } },
@@ -143,5 +144,8 @@ try {
   console.error('수집 실패:', e.message);
   process.exitCode = e.rateLimited ? 75 : 1; // 75 = 호출 한도(내일 이어서 실행)
 } finally {
+  // 결과가 들어온 직후 채점·알림을 바로 만든다(서버의 10분 주기를 기다리지 않음). 중복 생성은 없다.
+  await createNotifications().then(() => console.log('채점·알림 생성 완료'))
+    .catch((e) => console.error('알림 생성 실패(수집은 유지):', e.message));
   await pool.end();
 }
