@@ -15,3 +15,6 @@ data/raw/
 # 제출용 계획서(개인정보 포함)
 보고서/
 data/collect-state.json
+
+# 보고서·AI 기록 등 문서(로컬 전용, GitHub 비공개)
+docs/
