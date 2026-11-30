@@ -26,9 +26,10 @@ async function fetchJson(url, tries = 4) {
     try {
       const res = await fetch(url);
       if (res.ok) return await res.json();
-      if (res.status === 429) {
-        if (++bursts > 3) throw new RateLimitError(`호출 한도(429): ${url}`);
-        console.warn(`  429 — ${bursts * 15}초 대기 후 재시도 ${bursts}/3`);
+      // 403은 Cloudflare가 잠깐 막는 경우(같은 주소가 곧 200)라 429와 같이 기다렸다 재시도한다
+      if (res.status === 429 || res.status === 403) {
+        if (++bursts > 3) throw new RateLimitError(`호출 한도(${res.status}): ${url}`);
+        console.warn(`  ${res.status} — ${bursts * 15}초 대기 후 재시도 ${bursts}/3`);
         await sleep(bursts * 15_000);
         continue;
       }
