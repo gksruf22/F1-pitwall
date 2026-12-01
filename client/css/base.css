@@ -36,6 +36,7 @@ select, .btn {
   border-radius: var(--radius); padding: 7px 12px; font: inherit; cursor: pointer;
 }
 .btn { text-decoration: none; display: inline-block; white-space: nowrap; }
+.icon-btn { display: inline-grid; place-items: center; padding: 0; width: 38px; height: 38px; } /* 아이콘만 있는 정사각 버튼 */
 .btn:hover, select:hover { border-color: var(--muted); }
 .btn.primary { border-color: var(--accent); }
 @media (max-width: 1600px) { /* 로그인 시 도구 영역이 넓어 내비가 잘리므로 내비를 한 줄 아래로 */

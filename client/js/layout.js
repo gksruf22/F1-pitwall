@@ -1,5 +1,5 @@
 // 공통 헤더·푸터. 페이지마다 mountLayout()만 호출한다.
-import { h, mount } from './dom.js';
+import { h, s, mount } from './dom.js';
 import { api, urlParam, setUrlParams } from './api.js';
 import { getAuth, setAuth, send } from './auth.js';
 
@@ -28,9 +28,21 @@ function authBox() {
   return h('span', { class: 'auth-state' }, h('a', { href: '/favorites.html' }, '즐겨찾기'), bell, h('b', null, auth.user.nickname), out);
 }
 
+// 테마 전환 아이콘: 다크일 때는 해(라이트로), 라이트일 때는 달(다크로). 선은 글자색을 따른다.
+const SUN_RAYS = [[12, 1, 12, 3], [12, 21, 12, 23], [4.2, 4.2, 5.6, 5.6], [18.4, 18.4, 19.8, 19.8], [1, 12, 3, 12], [21, 12, 23, 12], [4.2, 19.8, 5.6, 18.4], [18.4, 5.6, 19.8, 4.2]];
+const icon = (...kids) => s('svg', { viewBox: '0 0 24 24', width: 18, height: 18, fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'aria-hidden': 'true' }, ...kids);
+const sunIcon = () => icon(s('circle', { cx: 12, cy: 12, r: 4.5 }), SUN_RAYS.map(([x1, y1, x2, y2]) => s('line', { x1, y1, x2, y2 })));
+const moonIcon = () => icon(s('path', { d: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z' }));
+
 function themeButton() {
-  const btn = h('button', { class: 'btn', 'aria-label': '테마 전환' });
-  const sync = () => { btn.textContent = document.documentElement.dataset.theme === 'light' ? '다크 모드' : '라이트 모드'; };
+  const btn = h('button', { class: 'btn icon-btn' });
+  const sync = () => {
+    const light = document.documentElement.dataset.theme === 'light';
+    const label = light ? '다크 모드로 전환' : '라이트 모드로 전환';
+    btn.replaceChildren(light ? moonIcon() : sunIcon());
+    btn.setAttribute('aria-label', label);
+    btn.title = label;
+  };
   btn.addEventListener('click', () => {
     const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
     document.documentElement.dataset.theme = next;
