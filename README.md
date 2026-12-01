@@ -58,8 +58,6 @@ db/        schema.sql
 data/      replay/(리플레이 위치 파일), raw/(API 원본 캐시, 커밋 안 함)
 ```
 
-설계·범위·API 목록은 [`PLAN.md`](PLAN.md), 디자인은 [`DESIGN.md`](DESIGN.md), 페이지 목록은 [`sitemap.md`](sitemap.md).
-
 ## 참고
 
 - 라이브 실시간 데이터는 유료라 쓰지 않고, 과거 레이스를 재생하는 시뮬레이션 모드로 보여 줍니다(화면에 표기).
