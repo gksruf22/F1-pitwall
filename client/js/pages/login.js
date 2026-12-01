@@ -39,9 +39,11 @@ function view() {
 
 function render() {
   if (getAuth()) { location.replace(next()); return; }
+  // 제목·탭·폼을 한 열로 묶어 화면 가운데에 둔다
   mount(app,
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, mode === 'login' ? '로그인' : '가입'),
-      h('div', { class: 'sub' }, '즐겨찾기·Fantasy·게시판 등 참여 기능에 필요합니다'))),
-    h('div', { class: 'auth-box stack' }, tabs([{ key: 'login', label: '로그인' }, { key: 'register', label: '가입' }], mode, (k) => { mode = k; render(); }), view()));
+    h('div', { class: 'auth-box stack' },
+      h('div', { class: 'page-head' }, h('div', null, h('h1', null, mode === 'login' ? '로그인' : '가입'),
+        h('div', { class: 'sub' }, '즐겨찾기·Fantasy·게시판 등 참여 기능에 필요합니다'))),
+      tabs([{ key: 'login', label: '로그인' }, { key: 'register', label: '가입' }], mode, (k) => { mode = k; render(); }), view()));
 }
 render();
