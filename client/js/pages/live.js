@@ -7,6 +7,7 @@ import { teamColor } from '../teams.js';
 import { trackMap } from '../trackmap.js';
 import { tyreInfo } from '../tyre.js';
 import { lapTime } from '../format.js';
+import { chatBox } from '../ai-chat.js';
 
 mountLayout('schedule');
 const app = document.getElementById('app');
@@ -66,8 +67,18 @@ function start(race, races) {
   const renderSpeed = () => mount(speedBox, tabs(SPEEDS.map((s) => ({ key: s, label: `${s}×` })), speed, changeSpeed));
   const bar = h('div', { class: 'filters' }, pill, h('span', null, '랩 ', lapEl, totalEl), clockEl, speedBox);
   const mapBox = h('section', { hidden: true });
+  // AI 질문 박스: 보고 있는 레이스·현재 랩·상위 3명을 함께 보내 "지금" 기준으로 답하게 한다(스포일러 방지는 서버 지시문).
+  let curLap = 0, top = [];
+  const chat = chatBox({
+    intro: '이 레이스에 대해 물어보세요. 지금 보고 있는 랩까지를 기준으로 답합니다.',
+    examples: ['선두 드라이버의 최근 5랩 랩타임은?', '지금까지 가장 빠른 피트스톱은?', '이 서킷의 작년 우승자는?'],
+    placeholder: '예: 2위와 3위의 최근 랩타임 비교',
+    context: () => ({ raceId: race.id, lap: curLap, top }),
+  });
   mount(body, bar, h('div', { class: 'live-grid' }, tbody, h('div', { class: 'stack' }, mapBox,
-    h('section', null, h('div', { class: 'section-title' }, h('h2', null, '이벤트')), feed))));
+    h('section', null, h('div', { class: 'section-title' }, h('h2', null, '이벤트')), feed),
+    h('section', { class: 'stack' }, h('div', { class: 'section-title' }, h('h2', null, 'AI에게 질문')), chat.log, chat.form,
+      h('p', { class: 'muted small' }, 'AI 생성 내용은 틀릴 수 있습니다. 숫자는 근거 데이터에서 확인하세요.')))));
 
   // 트랙맵: 위치 파일(리플레이와 같은 데이터)을 받아 서버 시각 t에 맞춰 그린다. 실패해도 순위표는 계속 동작한다.
   // 틱은 1초마다 오고 배속이 높으면 한 번에 수십 초를 건너뛰므로, 틱 사이는 같은 배속으로 시각을 보간한다.
@@ -106,6 +117,7 @@ function start(race, races) {
       pill.textContent = label; pill.className = `pill ${kind}`;
       tickT = d.t; tickAt = performance.now();
       lapEl.textContent = d.lap; clockEl.textContent = clock(d.t);
+      curLap = d.lap; top = d.board.slice(0, 3).map((r) => r.code);
       mount(tbody, table(columns, d.board));
     });
     source.addEventListener('race-event', (e) => {
