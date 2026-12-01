@@ -32,9 +32,11 @@ CREATE TABLE IF NOT EXISTS driver (
   name        text NOT NULL,
   nationality text,
   birth       date,
-  headshot    text                      -- 공식 프로필 사진 주소(OpenF1 headshot_url, 2023~)
+  headshot    text,                     -- 공식 프로필 사진 주소(OpenF1 headshot_url, 2023~)
+  portrait    text                      -- 공식 전신 사진(투명 배경, 최신 시즌 팀 슈트) 주소
 );
 ALTER TABLE driver ADD COLUMN IF NOT EXISTS headshot text; -- 이미 만든 DB에 컬럼 추가
+ALTER TABLE driver ADD COLUMN IF NOT EXISTS portrait text;
 
 CREATE TABLE IF NOT EXISTS entry (       -- 시즌별 소속
   season    integer NOT NULL REFERENCES season(year),

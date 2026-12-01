@@ -115,7 +115,7 @@ tbody tr:hover { background: var(--surface-2); }
 @media (max-width: 720px) { .race { grid-template-columns: 40px 1fr; } .race .go { grid-column: 2; } }
 
 /* 히어로 캐러셀 */
-.hero { position: relative; height: 420px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); }
+.hero { position: relative; height: 480px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); }
 .slide { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .4s; background: linear-gradient(135deg, #2a2a2e, #101012 70%); }
 .slide.on { opacity: 1; pointer-events: auto; }
 .slide .panel {
@@ -131,6 +131,51 @@ tbody tr:hover { background: var(--surface-2); }
 .slide .chip-box .v { font-size: 34px; font-weight: 900; color: var(--accent); }
 .slide .chip-box .l { color: var(--muted); font-size: 12px; letter-spacing: .08em; }
 .slide .stripe { position: absolute; right: 0; top: 0; bottom: 0; width: 6px; }
+/* 드라이버·팀 슬라이드: 어두운 바탕에서 오른쪽 아래로 팀 컬러가 번지고, 큰 반투명 글자 위에 사진이 놓인다(테마와 관계없이 어둡게) */
+.slide.feature {
+  color: #fff; text-decoration: none; overflow: hidden;
+  background: radial-gradient(120% 110% at 90% 100%, color-mix(in srgb, var(--c) 80%, #000) 0%, color-mix(in srgb, var(--c) 28%, #050506) 45%, #050506 78%);
+}
+.slide.feature .ghost {
+  position: absolute; left: 52px; top: -56px; white-space: nowrap; pointer-events: none;
+  font: 900 340px/1 Inter, sans-serif; letter-spacing: -.05em; color: color-mix(in srgb, var(--c) 38%, transparent);
+}
+.slide.feature .portrait {
+  position: absolute; right: 12%; top: 24px; width: min(36%, 380px); height: auto;
+  /* 아래(허리 아래)와 왼쪽 가장자리를 바탕으로 사라지게 한다 */
+  -webkit-mask-image: linear-gradient(to bottom, #000 18%, transparent 36%), linear-gradient(to right, transparent, #000 30%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, #000 18%, transparent 36%), linear-gradient(to right, transparent, #000 30%);
+  mask-composite: intersect;
+}
+.slide.feature .car {
+  position: absolute; right: -4%; top: 50%; transform: translateY(-50%); width: min(62%, 760px); height: auto;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 35%); mask-image: linear-gradient(to right, transparent, #000 35%);
+}
+.slide.feature .info { position: absolute; left: 64px; bottom: 44px; max-width: 46%; display: grid; gap: 10px; justify-items: start; }
+.slide.feature .chip { background: rgb(255 255 255 / .12); border-color: rgb(255 255 255 / .25); color: #fff; }
+.slide.feature h2 { font-size: 26px; font-weight: 900; margin: 0; line-height: 1.1; }
+.slide.feature .sub { color: rgb(255 255 255 / .7); font-size: 14px; margin-top: -6px; }
+.slide.feature .spark { display: flex; align-items: flex-end; gap: 5px; height: 64px; }
+.slide.feature .spark i { width: 5px; border-radius: 3px; background: var(--c); filter: brightness(1.25); }
+.slide.feature .spark i.zero { width: 5px; height: 5px !important; border-radius: 50%; background: rgb(255 255 255 / .35); filter: none; }
+.slide.feature .facts { display: flex; gap: 24px; font-size: 14px; color: rgb(255 255 255 / .8); }
+.slide.feature .facts b { font-size: 30px; font-weight: 900; color: #fff; }
+.slide.feature .pts { display: flex; align-items: baseline; gap: 8px; line-height: .9; }
+.slide.feature .pts b { font-size: 88px; font-weight: 300; letter-spacing: -.03em; }
+.slide.feature .pts span { font-size: 20px; font-weight: 700; }
+.slide.feature .team-id { display: flex; align-items: center; gap: 14px; }
+.slide.feature .team-id b { font-size: 34px; font-weight: 900; font-style: italic; }
+.slide.feature .team-logo { width: 44px; height: 44px; padding: 8px; }
+@media (max-width: 720px) {
+  .slide.feature .ghost { font-size: 130px; top: -10px; left: 12px; }
+  .slide.feature .portrait { width: 52%; right: 0; top: 40px; }
+  .slide.feature .car { width: 90%; top: 34%; }
+  .slide.feature .info { left: 16px; bottom: 40px; max-width: 70%; }
+  .slide.feature .pts b { font-size: 56px; }
+  .slide.feature .spark { height: 40px; gap: 3px; }
+  .slide.feature .spark i { width: 3px; }
+}
 .dots { position: absolute; bottom: 18px; left: 0; right: 0; display: flex; justify-content: center; gap: 10px; }
 .dots button { width: 10px; height: 10px; padding: 0; border-radius: 5px; border: 1px solid var(--muted); background: none; cursor: pointer; transition: width .2s; }
 .dots button[aria-current='true'] { width: 30px; background: var(--accent); border-color: var(--accent); }
@@ -233,7 +278,9 @@ canvas.track { width: 100%; display: block; background: var(--surface); border: 
 .timeline .cursor { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--text); pointer-events: none; }
 
 /* 로그인·가입 */
-.auth-box { max-width: 420px; }
+.auth-box { max-width: 420px; margin: 24px auto 0; }
+.auth-box .page-head { justify-content: center; text-align: center; }
+.auth-box .tabs { justify-content: center; }
 .form { display: grid; gap: 14px; }
 .field { display: grid; gap: 6px; font-size: 14px; }
 .field input, .field textarea { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; font: inherit; }

@@ -36,7 +36,7 @@ router.get('/drivers/:id', async (req, res) => {
   const { id } = req.params;
   const season = await seasonParam(req.query.season);
   const data = await cached(`driver:${id}:${season}`, TTL, async () => {
-    const { rows: [driver] } = await query('SELECT id, code, name, nationality, birth::text AS birth, headshot FROM driver WHERE id = $1', [id]);
+    const { rows: [driver] } = await query('SELECT id, code, name, nationality, birth::text AS birth, headshot, portrait FROM driver WHERE id = $1', [id]);
     if (!driver) return null;
     const [{ rows: seasons }, { rows: entry }, { rows: results }, { standings }] = await Promise.all([
       query('SELECT DISTINCT season FROM entry WHERE driver_id = $1 ORDER BY season DESC', [id]),
