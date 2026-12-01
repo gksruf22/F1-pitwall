@@ -47,3 +47,7 @@ export function tabs(items, active, onSelect) {
       ? h('a', { href: t.href, 'aria-current': t.key === active ? 'page' : null }, t.label)
       : h('button', { 'aria-current': t.key === active ? 'true' : 'false', onclick: () => onSelect(t.key) }, t.label)));
 }
+
+// 외부 사진(드라이버·팀): 주소가 없으면 그리지 않고, 불러오기에 실패하면 자리째 지운다.
+export const photo = (src, alt, cls) =>
+  src ? h('img', { src, alt, class: cls, loading: 'lazy', referrerpolicy: 'no-referrer', onerror: (e) => e.target.remove() }) : null;

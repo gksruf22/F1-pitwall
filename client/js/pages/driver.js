@@ -3,7 +3,7 @@ import { h } from '../dom.js';
 import { api, urlParam } from '../api.js';
 import { mountLayout, profileTabs } from '../layout.js';
 import { renderDriverStats } from '../driver-stats.js';
-import { load, table, emptyState, tabs } from '../ui.js';
+import { load, table, emptyState, tabs, photo } from '../ui.js';
 import { setUrlParams } from '../api.js';
 import { teamColor } from '../teams.js';
 import { points } from '../format.js';
@@ -36,6 +36,7 @@ load(body, () => api(`/drivers/${encodeURIComponent(urlParam('id') ?? '')}`, { s
   ];
   return [
     h('div', { class: 'head-bar', style: `--c:${color}` },
+      photo(d.driver.headshot, d.driver.name, 'headshot lg'),
       h('h1', null, d.driver.name),
       h('div', { class: 'facts' },
         favoriteButton('driver', d.driver.id),

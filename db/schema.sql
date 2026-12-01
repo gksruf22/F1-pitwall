@@ -27,8 +27,10 @@ CREATE TABLE IF NOT EXISTS driver (
   code        text,                     -- 3글자 약어(OpenF1 name_acronym과 동일)
   name        text NOT NULL,
   nationality text,
-  birth       date
+  birth       date,
+  headshot    text                      -- 공식 프로필 사진 주소(OpenF1 headshot_url, 2023~)
 );
+ALTER TABLE driver ADD COLUMN IF NOT EXISTS headshot text; -- 이미 만든 DB에 컬럼 추가
 
 CREATE TABLE IF NOT EXISTS entry (       -- 시즌별 소속
   season    integer NOT NULL REFERENCES season(year),

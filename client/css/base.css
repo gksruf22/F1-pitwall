@@ -171,6 +171,14 @@ a.pcard:hover { border-color: var(--muted); border-top-color: var(--c, var(--mut
 .pcard .nm { font-weight: 700; font-size: 16px; margin-top: 8px; }
 .pcard .meta { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
 .head-bar { border-left: 6px solid var(--c, var(--accent)); padding-left: 16px; }
+/* 드라이버 사진: 팀 컬러 원 배경 위에 얼굴(사진 위쪽) 기준으로 자른다 */
+.headshot { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; object-position: top; background: color-mix(in srgb, var(--c, var(--border)) 30%, var(--surface-2)); }
+a.pcard { position: relative; }
+.pcard .headshot { position: absolute; top: 12px; right: 12px; }
+.pcard .headshot ~ .nm, .pcard .headshot ~ .no { margin-right: 84px; }
+.head-bar:has(.headshot) { display: grid; grid-template-columns: auto 1fr; column-gap: 16px; align-items: center; }
+.head-bar .headshot { grid-row: span 2; }
+.headshot.lg { width: 104px; height: 104px; }
 .facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 
 .grid.cols-4 { grid-template-columns: repeat(4, 1fr); }

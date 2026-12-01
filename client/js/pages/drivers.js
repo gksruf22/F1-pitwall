@@ -2,7 +2,7 @@
 import { h } from '../dom.js';
 import { api, urlParam } from '../api.js';
 import { mountLayout, profileTabs } from '../layout.js';
-import { load, emptyState, skeleton } from '../ui.js';
+import { load, emptyState, skeleton, photo } from '../ui.js';
 import { teamColor } from '../teams.js';
 import { points } from '../format.js';
 
@@ -14,6 +14,7 @@ const season = urlParam('season');
 load(body, () => api('/drivers', { season }), ({ season: y, drivers }) =>
   drivers.length ? h('div', { class: 'cards' }, drivers.map((d) =>
     h('a', { class: 'pcard', href: `/driver.html?id=${encodeURIComponent(d.id)}&season=${y}`, style: `--c:${teamColor(d.teamId, d.color)}` },
+      photo(d.headshot, d.name, 'headshot'),
       h('div', { class: 'no num' }, d.number ?? '–'),
       h('div', { class: 'nm' }, d.name),
       h('div', { class: 'muted' }, `${d.teamName} · ${d.nationality ?? ''}`),

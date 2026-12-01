@@ -15,7 +15,7 @@ router.get('/drivers', async (req, res) => {
   const drivers = await cached(`drivers:${season}`, TTL, async () => {
     const [{ rows }, { standings }] = await Promise.all([
       query(
-        `SELECT d.id, d.code, d.name, d.nationality, e.number, t.id AS "teamId", t.name AS "teamName", t.color
+        `SELECT d.id, d.code, d.name, d.nationality, d.headshot, e.number, t.id AS "teamId", t.name AS "teamName", t.color
            FROM entry e JOIN driver d ON d.id = e.driver_id JOIN team t ON t.id = e.team_id
           WHERE e.season = $1`,
         [season],
@@ -36,7 +36,7 @@ router.get('/drivers/:id', async (req, res) => {
   const { id } = req.params;
   const season = await seasonParam(req.query.season);
   const data = await cached(`driver:${id}:${season}`, TTL, async () => {
-    const { rows: [driver] } = await query('SELECT id, code, name, nationality, birth::text AS birth FROM driver WHERE id = $1', [id]);
+    const { rows: [driver] } = await query('SELECT id, code, name, nationality, birth::text AS birth, headshot FROM driver WHERE id = $1', [id]);
     if (!driver) return null;
     const [{ rows: seasons }, { rows: entry }, { rows: results }, { standings }] = await Promise.all([
       query('SELECT DISTINCT season FROM entry WHERE driver_id = $1 ORDER BY season DESC', [id]),
