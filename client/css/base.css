@@ -137,8 +137,8 @@ tbody tr:hover { background: var(--surface-2); }
   background: radial-gradient(120% 110% at 90% 100%, color-mix(in srgb, var(--c) 80%, #000) 0%, color-mix(in srgb, var(--c) 28%, #050506) 45%, #050506 78%);
 }
 .slide.feature .ghost {
-  position: absolute; left: 52px; top: -56px; white-space: nowrap; pointer-events: none;
-  font: 900 340px/1 Inter, sans-serif; letter-spacing: -.05em; color: color-mix(in srgb, var(--c) 38%, transparent);
+  position: absolute; left: 52px; top: 12px; white-space: nowrap; pointer-events: none;
+  font: 900 210px/1 Inter, sans-serif; letter-spacing: -.04em; color: color-mix(in srgb, var(--c) 38%, transparent);
 }
 .slide.feature .portrait {
   position: absolute; right: 12%; top: 24px; width: min(36%, 380px); height: auto;
@@ -167,7 +167,7 @@ tbody tr:hover { background: var(--surface-2); }
 .slide.feature .team-id b { font-size: 34px; font-weight: 900; font-style: italic; }
 .slide.feature .team-logo { width: 44px; height: 44px; padding: 8px; }
 @media (max-width: 720px) {
-  .slide.feature .ghost { font-size: 130px; top: -10px; left: 12px; }
+  .slide.feature .ghost { font-size: 96px; top: 16px; left: 12px; }
   .slide.feature .portrait { width: 52%; right: 0; top: 40px; }
   .slide.feature .car { width: 90%; top: 34%; }
   .slide.feature .info { left: 16px; bottom: 40px; max-width: 70%; }

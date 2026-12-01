@@ -27,3 +27,12 @@ export function parts(ms) {
   const t = Math.max(0, Math.floor(ms / 1000));
   return { d: Math.floor(t / 86400), h: Math.floor((t % 86400) / 3600), m: Math.floor((t % 3600) / 60), s: t % 60 };
 }
+
+// 3글자 코드가 가리키는 성: 이름 뒤쪽 단어들을 이어 붙여 코드로 시작하는 첫 위치부터 쓴다(악센트 무시).
+// Andrea Kimi Antonelli + ANT → Antonelli, Nyck de Vries + DEV → de Vries. 없으면 마지막 단어.
+const plain = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+export function codeName(name, code) {
+  const words = name.split(/\s+/);
+  const i = code ? words.findIndex((_, k) => plain(words.slice(k).join('')).startsWith(plain(code))) : -1;
+  return words.slice(i < 0 ? -1 : i).join(' ');
+}

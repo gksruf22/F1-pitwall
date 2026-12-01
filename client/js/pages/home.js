@@ -5,7 +5,7 @@ import { mountLayout } from '../layout.js';
 import { load, table, colorBar, change, skeleton, photo } from '../ui.js';
 import { getAuth, send } from '../auth.js';
 import { teamColor } from '../teams.js';
-import { kstDate, kstTime, parts, points } from '../format.js';
+import { kstDate, kstTime, parts, points, codeName } from '../format.js';
 import { newsItem } from '../news-item.js';
 import { mount } from '../dom.js';
 
@@ -39,7 +39,7 @@ function slideNextRace(race) {
     start && h('div', { class: 'chip-box' }, h('div', { class: 'l' }, '결승까지'), countdown(start)));
 }
 
-// 드라이버·팀 슬라이드: 배경에 큰 반투명 글자(드라이버·팀 이름), 오른쪽에 사진이 그라데이션으로 사라지고,
+// 드라이버·팀 슬라이드: 배경에 큰 반투명 대문자(드라이버 성·팀 이름), 오른쪽에 사진이 그라데이션으로 사라지고,
 // 왼쪽 아래에 라운드별 포인트 막대·순위·승수·포인트를 둔다. 슬라이드 전체가 상세 페이지 링크.
 const pad2 = (n) => String(n).padStart(2, '0');
 function sparkBars(values) {
@@ -66,7 +66,7 @@ function slideDriver(d, fav) {
   return featureSlide({
     href: `/driver.html?id=${encodeURIComponent(driver.id)}&season=${d.season}`,
     color: teamColor(entry?.teamId, entry?.color),
-    ghost: driver.name.toLowerCase(), // 풀네임, 넘치는 부분은 잘린다
+    ghost: codeName(driver.name, driver.code).toUpperCase(), // 3글자 코드가 가리키는 성(ANT → ANTONELLI)
     image: driver.portrait, imageClass: 'portrait',
     label: fav ? '즐겨찾기 드라이버' : '드라이버 챔피언십 선두',
     title: driver.name,
@@ -80,7 +80,7 @@ function slideTeam(t, fav) {
   return featureSlide({
     href: `/team.html?id=${encodeURIComponent(team.id)}&season=${t.season}`,
     color: teamColor(team.id, team.color),
-    ghost: team.name.toLowerCase(),
+    ghost: team.name.toUpperCase(),
     image: team.car, imageClass: 'car',
     label: fav ? '즐겨찾기 팀' : '컨스트럭터 챔피언십 선두',
     badge: h('div', { class: 'team-id' }, photo(team.logo, `${team.name} 로고`, 'team-logo'),
