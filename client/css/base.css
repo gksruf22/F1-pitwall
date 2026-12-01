@@ -276,3 +276,12 @@ button.link { background: none; border: 0; color: var(--muted); cursor: pointer;
 .facts-list dt { color: var(--muted); }
 .facts-list dd { margin: 0; overflow-wrap: anywhere; }
 @media (max-width: 640px) { .facts-list { grid-template-columns: 1fr; } .facts-list dd { margin-bottom: 6px; } }
+/* 팀 로고(흰색 투명 이미지)는 팀 컬러 바탕 위에 올려 라이트/다크 모두에서 보이게 한다 */
+.team-logo { width: 56px; height: 56px; padding: 10px; border-radius: var(--radius); object-fit: contain; background: var(--c, var(--surface-2)); }
+.pcard .team-logo { position: absolute; top: 12px; right: 12px; }
+.pcard .team-logo ~ .nm, .pcard .team-logo ~ .no { margin-right: 68px; }
+.team-logo.lg { width: 88px; height: 88px; padding: 14px; }
+.head-bar:has(.team-logo) { display: grid; grid-template-columns: auto 1fr; column-gap: 16px; align-items: center; }
+.head-bar .team-logo { grid-row: span 2; }
+.team-car { display: block; width: 100%; height: auto; aspect-ratio: 1018 / 224; object-fit: contain; margin-top: 12px; }
+.team-car.lg { max-width: 760px; margin: 0 auto; }

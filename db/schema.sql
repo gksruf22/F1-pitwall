@@ -19,8 +19,12 @@ CREATE TABLE IF NOT EXISTS circuit (
 CREATE TABLE IF NOT EXISTS team (
   id    text PRIMARY KEY,               -- Jolpica constructorId
   name  text NOT NULL,
-  color text                            -- 팀 컬러(#RRGGBB), OpenF1 team_colour로 채움
+  color text,                           -- 팀 컬러(#RRGGBB), OpenF1 team_colour로 채움
+  logo  text,                           -- 공식 팀 로고(흰색) 주소
+  car   text                            -- 공식 차량 사진 주소(수집한 시즌 기준)
 );
+ALTER TABLE team ADD COLUMN IF NOT EXISTS logo text;
+ALTER TABLE team ADD COLUMN IF NOT EXISTS car text;
 
 CREATE TABLE IF NOT EXISTS driver (
   id          text PRIMARY KEY,         -- Jolpica driverId

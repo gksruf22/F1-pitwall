@@ -45,6 +45,7 @@ npm run dev                 # http://localhost:3000
 | `npm run collect:openf1 [-- --round <N>]` | OpenF1 레이스 데이터(2026) |
 | `npm run collect:all [-- --status]` | 과거 시즌 일괄 수집(호출 한도 시 멈추고 다음 실행에서 이어받음) |
 | `npm run collect:colors` / `collect:news` | 팀 컬러 / 뉴스 RSS |
+| `npm run collect:photos` / `collect:team-images` | 드라이버 사진 / 팀 로고·차량 사진(공식 이미지 주소) |
 | `npm test` | 테스트(Node 내장 test runner) |
 
 ## 디렉터리

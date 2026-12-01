@@ -79,15 +79,16 @@ router.get('/drivers/:id', async (req, res) => {
 });
 
 // ---- 팀 ----
+// 차량 사진(team.car)은 최신 시즌 것뿐이라 최신 시즌을 볼 때만 내려 준다(목록·상세 공통).
 router.get('/teams', async (req, res) => {
   const season = await seasonParam(req.query.season);
   const teams = await cached(`teams:${season}`, TTL, async () => {
     const [{ rows }, { standings }] = await Promise.all([
       query(
-        `SELECT t.id, t.name, t.color,
+        `SELECT t.id, t.name, t.color, t.logo, CASE WHEN $1 = (SELECT max(season) FROM entry) THEN t.car END AS car,
                 json_agg(json_build_object('id', d.id, 'code', d.code, 'name', d.name) ORDER BY d.name) AS drivers
            FROM entry e JOIN team t ON t.id = e.team_id JOIN driver d ON d.id = e.driver_id
-          WHERE e.season = $1 GROUP BY t.id, t.name, t.color`,
+          WHERE e.season = $1 GROUP BY t.id`,
         [season],
       ),
       getStandings(season, 'constructor'),
@@ -104,11 +105,11 @@ router.get('/teams/:id', async (req, res) => {
   const { id } = req.params;
   const season = await seasonParam(req.query.season);
   const data = await cached(`team:${id}:${season}`, TTL, async () => {
-    const { rows: [team] } = await query('SELECT id, name, color FROM team WHERE id = $1', [id]);
+    const { rows: [team] } = await query(`SELECT t.id, t.name, t.color, t.logo, CASE WHEN $1 = (SELECT max(season) FROM entry) THEN t.car END AS car FROM team t WHERE t.id = $2`, [season, id]);
     if (!team) return null;
     const [{ rows: drivers }, { rows: rounds }, { standings }, { rows: seasons }] = await Promise.all([
       query(
-        `SELECT d.id, d.code, d.name, d.nationality, e.number
+        `SELECT d.id, d.code, d.name, d.nationality, d.headshot, e.number
            FROM entry e JOIN driver d ON d.id = e.driver_id WHERE e.season = $1 AND e.team_id = $2 ORDER BY d.name`,
         [season, id],
       ),

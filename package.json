@@ -20,7 +20,8 @@
     "collect:all": "node scripts/collect-all.js",
     "test": "node --test",
     "export:prompts": "node scripts/export-prompts.js",
-    "collect:photos": "node scripts/headshots.js"
+    "collect:photos": "node scripts/headshots.js",
+    "collect:team-images": "node scripts/team-images.js"
   },
   "dependencies": {
     "dotenv": "^18.0.10",
