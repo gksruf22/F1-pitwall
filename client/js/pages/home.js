@@ -28,15 +28,24 @@ function countdown(startUtc) {
   return box;
 }
 
+// 다음 그랑프리: 드라이버·팀 슬라이드와 같은 구성 — 도시 이름을 큰 반투명 대문자로, 오른쪽에 공식 트랙 지도,
+// 왼쪽 아래에 라운드·GP·서킷·결승 시각(KST)과 큰 카운트다운. 슬라이드 전체가 서킷 상세 링크.
 function slideNextRace(race) {
-  const start = race?.sessions?.find((x) => x.type === 'R')?.startUtc;
-  return h('div', { class: 'slide' },
-    h('div', { class: 'panel' },
-      h('span', { class: 'chip accent' }, '다음 그랑프리'),
-      h('h2', null, race ? race.name : '이번 시즌 일정이 모두 끝났습니다'),
-      race && h('div', { class: 'muted' }, `${race.circuit_name ?? ''} · ${race.round}라운드`),
-      start && h('div', { class: 'muted' }, `${kstDate(start)} ${kstTime(start)} (KST)`)),
-    start && h('div', { class: 'chip-box' }, h('div', { class: 'l' }, '결승까지'), countdown(start)));
+  if (!race) {
+    return h('div', { class: 'slide feature', style: '--c:var(--accent)' },
+      h('div', { class: 'ghost', 'aria-hidden': 'true' }, 'SEASON END'),
+      h('div', { class: 'info' }, h('span', { class: 'chip' }, '다음 그랑프리'), h('div', { class: 'sub' }, '이번 시즌 일정이 모두 끝났습니다')));
+  }
+  const start = race.sessions?.find((x) => x.type === 'R')?.startUtc;
+  return h('a', { class: 'slide feature', href: `/circuit.html?id=${encodeURIComponent(race.circuit_id)}`, style: '--c:var(--accent)', 'aria-label': race.name },
+    h('div', { class: 'ghost', 'aria-hidden': 'true' }, (race.locality ?? race.circuit_name ?? race.name).toUpperCase()),
+    photo(race.map, `${race.circuit_name} 트랙 지도`, 'track'),
+    h('div', { class: 'info' },
+      h('span', { class: 'chip' }, '다음 그랑프리'),
+      h('div', { class: 'sub' }, `R${race.round} · ${race.name}`),
+      h('div', { class: 'sub' }, race.circuit_name ?? ''),
+      start && h('div', { class: 'facts' }, h('span', null, h('b', { class: 'num' }, kstDate(start)), ` ${kstTime(start)} KST`)),
+      start && countdown(start)));
 }
 
 // 드라이버·팀 슬라이드: 배경에 큰 반투명 대문자(드라이버 성·팀 이름), 오른쪽에 사진이 그라데이션으로 사라지고,

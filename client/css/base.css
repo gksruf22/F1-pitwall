@@ -49,6 +49,7 @@ select, .btn {
 .page-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
 .page-head .sub { color: var(--muted); margin-top: 4px; }
 .stack { display: grid; gap: 24px; }
+.stack > * { min-width: 0; } /* grid 항목이 내용 폭 때문에 화면보다 넓어지지 않게(좁은 화면 가로 스크롤 방지) */
 .section-title { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
 .section-title a { color: var(--muted); font-size: 13px; }
 
@@ -152,6 +153,14 @@ tbody tr:hover { background: var(--surface-2); }
   position: absolute; right: -4%; top: 50%; transform: translateY(-50%); width: min(62%, 760px); height: auto;
   -webkit-mask-image: linear-gradient(to right, transparent, #000 35%); mask-image: linear-gradient(to right, transparent, #000 35%);
 }
+.slide.feature .track {
+  position: absolute; right: 7%; top: 50%; transform: translateY(-50%); height: 80%; width: auto; max-width: 58%; object-fit: contain;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 30%); mask-image: linear-gradient(to right, transparent, #000 30%);
+}
+/* 카운트다운은 포인트 숫자처럼 크고 얇게 */
+.slide.feature .cd { gap: 18px; }
+.slide.feature .cd b { font-size: 72px; font-weight: 300; color: #fff; letter-spacing: -.02em; }
+.slide.feature .cd span { color: rgb(255 255 255 / .7); font-size: 13px; }
 .slide.feature .info { position: absolute; left: 64px; bottom: 44px; max-width: 46%; display: grid; gap: 10px; justify-items: start; }
 .slide.feature .chip { background: rgb(255 255 255 / .12); border-color: rgb(255 255 255 / .25); color: #fff; }
 .slide.feature .sub { color: rgb(255 255 255 / .7); font-size: 14px; }
@@ -172,6 +181,9 @@ tbody tr:hover { background: var(--surface-2); }
   .slide.feature .car { width: 90%; top: 34%; }
   .slide.feature .info { left: 16px; bottom: 40px; max-width: 70%; }
   .slide.feature .pts b { font-size: 56px; }
+  .slide.feature .track { max-width: 80%; height: 50%; top: 32%; right: 0; }
+  .hero .arrow { top: auto; bottom: 8px; transform: none; } /* 좁은 화면에서는 내용을 가리지 않게 아래로 */
+  .slide.feature .cd b { font-size: 40px; }
   .slide.feature .spark { height: 40px; gap: 3px; }
   .slide.feature .spark i { width: 3px; }
 }

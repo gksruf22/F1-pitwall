@@ -58,9 +58,9 @@ async function upsertRace(db, r) {
   const ci = r.Circuit;
   const loc = ci.Location ?? {};
   await db.query(
-    `INSERT INTO circuit (id, name, country, lat, lon) VALUES ($1,$2,$3,$4,$5)
-     ON CONFLICT (id) DO UPDATE SET name=$2, country=$3, lat=$4, lon=$5`,
-    [ci.circuitId, ci.circuitName, loc.country ?? null, int(loc.lat), int(loc.long)],
+    `INSERT INTO circuit (id, name, country, lat, lon, locality) VALUES ($1,$2,$3,$4,$5,$6)
+     ON CONFLICT (id) DO UPDATE SET name=$2, country=$3, lat=$4, lon=$5, locality=$6`,
+    [ci.circuitId, ci.circuitName, loc.country ?? null, int(loc.lat), int(loc.long), loc.locality ?? null],
   );
   const { rows } = await db.query(
     `INSERT INTO race (season, round, name, circuit_id) VALUES ($1,$2,$3,$4)

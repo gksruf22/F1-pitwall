@@ -10,7 +10,7 @@ const TTL = 60_000;
 // 세션 시작 시각은 UTC(ISO)로 내려보내고 화면에서 KST로 바꾼다.
 const RACE_SELECT = `
   SELECT ra.id, ra.season, ra.round, ra.name, ra.circuit_id,
-         c.name AS circuit_name, c.country,
+         c.name AS circuit_name, c.country, c.locality, c.map,
          (SELECT json_agg(json_build_object('type', s.type, 'startUtc', s.start_utc) ORDER BY s.start_utc)
             FROM session s WHERE s.race_id = ra.id) AS sessions,
          EXISTS (SELECT 1 FROM session s WHERE s.race_id = ra.id AND s.type = 'R' AND s.openf1_key IS NOT NULL) AS collected,

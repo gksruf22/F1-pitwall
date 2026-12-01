@@ -13,7 +13,9 @@ CREATE TABLE IF NOT EXISTS circuit (
   lon        double precision,
   length_km  numeric,                   -- Jolpica에 없음(직접 정리, 5등급)
   turns      integer,                   -- 위와 같음
-  track_path jsonb                      -- OpenF1 위치로 생성(3등급)
+  track_path jsonb,                     -- OpenF1 위치로 생성(3등급)
+  locality   text,                      -- 도시(Jolpica Location.locality) — 홈 히어로 배경 글자
+  map        text                       -- 공식 트랙 지도(흰 외곽선) 주소
 );
 
 CREATE TABLE IF NOT EXISTS team (
@@ -37,6 +39,8 @@ CREATE TABLE IF NOT EXISTS driver (
 );
 ALTER TABLE driver ADD COLUMN IF NOT EXISTS headshot text; -- 이미 만든 DB에 컬럼 추가
 ALTER TABLE driver ADD COLUMN IF NOT EXISTS portrait text;
+ALTER TABLE circuit ADD COLUMN IF NOT EXISTS locality text;
+ALTER TABLE circuit ADD COLUMN IF NOT EXISTS map text;
 
 CREATE TABLE IF NOT EXISTS entry (       -- 시즌별 소속
   season    integer NOT NULL REFERENCES season(year),
