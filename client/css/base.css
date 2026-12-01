@@ -154,8 +154,7 @@ tbody tr:hover { background: var(--surface-2); }
 }
 .slide.feature .info { position: absolute; left: 64px; bottom: 44px; max-width: 46%; display: grid; gap: 10px; justify-items: start; }
 .slide.feature .chip { background: rgb(255 255 255 / .12); border-color: rgb(255 255 255 / .25); color: #fff; }
-.slide.feature h2 { font-size: 26px; font-weight: 900; margin: 0; line-height: 1.1; }
-.slide.feature .sub { color: rgb(255 255 255 / .7); font-size: 14px; margin-top: -6px; }
+.slide.feature .sub { color: rgb(255 255 255 / .7); font-size: 14px; }
 .slide.feature .spark { display: flex; align-items: flex-end; gap: 5px; height: 64px; }
 .slide.feature .spark i { width: 5px; border-radius: 3px; background: var(--c); filter: brightness(1.25); }
 .slide.feature .spark i.zero { width: 5px; height: 5px !important; border-radius: 50%; background: rgb(255 255 255 / .35); filter: none; }

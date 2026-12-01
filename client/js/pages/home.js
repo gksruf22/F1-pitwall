@@ -48,13 +48,12 @@ function sparkBars(values) {
     values.map((v) => h('i', { class: v ? null : 'zero', style: `height:${v ? Math.max(8, (v / max) * 100) : 6}%` })));
 }
 function featureSlide({ href, color, ghost, image, imageClass, label, title, sub, badge, bars, st }) {
-  return h('a', { class: 'slide feature', href, style: `--c:${color}` },
+  return h('a', { class: 'slide feature', href, style: `--c:${color}`, 'aria-label': title }, // 이름은 배경 글자로만 보여 준다
     h('div', { class: 'ghost', 'aria-hidden': 'true' }, ghost),
     photo(image, '', imageClass),
     h('div', { class: 'info' },
       h('span', { class: 'chip' }, label),
       badge,
-      h('h2', null, title),
       h('div', { class: 'sub' }, sub),
       bars.length ? sparkBars(bars) : null,
       h('div', { class: 'facts' },
