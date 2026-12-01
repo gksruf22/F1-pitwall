@@ -132,14 +132,18 @@ tbody tr:hover { background: var(--surface-2); }
 .slide .chip-box .v { font-size: 34px; font-weight: 900; color: var(--accent); }
 .slide .chip-box .l { color: var(--muted); font-size: 12px; letter-spacing: .08em; }
 .slide .stripe { position: absolute; right: 0; top: 0; bottom: 0; width: 6px; }
-/* 드라이버·팀 슬라이드: 어두운 바탕에서 오른쪽 아래로 팀 컬러가 번지고, 큰 반투명 글자 위에 사진이 놓인다(테마와 관계없이 어둡게) */
+/* 히어로 슬라이드: 바탕(--hero-base)에서 오른쪽 아래로 팀 컬러가 번지고, 큰 반투명 글자 위에 사진이 놓인다.
+   다크는 거의 검은 바탕에 흰 글자, 라이트는 밝은 바탕에 검은 글자(아래 :root[data-theme='light'] 블록) */
 .slide.feature {
-  color: #fff; text-decoration: none; overflow: hidden;
-  background: radial-gradient(120% 110% at 90% 100%, color-mix(in srgb, var(--c) 80%, #000) 0%, color-mix(in srgb, var(--c) 28%, #050506) 45%, #050506 78%);
+  --hero-base: #050506; --hero-fg: #fff; --hero-ghost: 38%; --spark-filter: brightness(1.25);
+  color: var(--hero-fg); text-decoration: none; overflow: hidden;
+  background: radial-gradient(120% 110% at 90% 100%, color-mix(in srgb, var(--c) 80%, var(--hero-base)) 0%, color-mix(in srgb, var(--c) 28%, var(--hero-base)) 45%, var(--hero-base) 78%);
 }
+:root[data-theme='light'] .slide.feature { --hero-base: #f5f5f6; --hero-fg: #111113; --hero-ghost: 30%; --spark-filter: none; }
+:root[data-theme='light'] .slide.feature .track { filter: invert(1); } /* 흰 외곽선 지도를 검은 선으로 */
 .slide.feature .ghost {
   position: absolute; left: 52px; top: 12px; white-space: nowrap; pointer-events: none;
-  font: 900 210px/1 Inter, sans-serif; letter-spacing: -.04em; color: color-mix(in srgb, var(--c) 38%, transparent);
+  font: 900 210px/1 Inter, sans-serif; letter-spacing: -.04em; color: color-mix(in srgb, var(--c) var(--hero-ghost), transparent);
 }
 .slide.feature .portrait {
   position: absolute; right: 12%; top: 24px; width: min(36%, 380px); height: auto;
@@ -159,16 +163,16 @@ tbody tr:hover { background: var(--surface-2); }
 }
 /* 카운트다운은 포인트 숫자처럼 크고 얇게 */
 .slide.feature .cd { gap: 18px; }
-.slide.feature .cd b { font-size: 72px; font-weight: 300; color: #fff; letter-spacing: -.02em; }
-.slide.feature .cd span { color: rgb(255 255 255 / .7); font-size: 13px; }
+.slide.feature .cd b { font-size: 72px; font-weight: 300; color: var(--hero-fg); letter-spacing: -.02em; }
+.slide.feature .cd span { color: color-mix(in srgb, var(--hero-fg) 70%, transparent); font-size: 13px; }
 .slide.feature .info { position: absolute; left: 64px; bottom: 44px; max-width: 46%; display: grid; gap: 10px; justify-items: start; }
-.slide.feature .chip { background: rgb(255 255 255 / .12); border-color: rgb(255 255 255 / .25); color: #fff; }
-.slide.feature .sub { color: rgb(255 255 255 / .7); font-size: 14px; }
+.slide.feature .chip { background: color-mix(in srgb, var(--hero-fg) 10%, transparent); border-color: color-mix(in srgb, var(--hero-fg) 25%, transparent); color: var(--hero-fg); }
+.slide.feature .sub { color: color-mix(in srgb, var(--hero-fg) 70%, transparent); font-size: 14px; }
 .slide.feature .spark { display: flex; align-items: flex-end; gap: 5px; height: 64px; }
-.slide.feature .spark i { width: 5px; border-radius: 3px; background: var(--c); filter: brightness(1.25); }
-.slide.feature .spark i.zero { width: 5px; height: 5px !important; border-radius: 50%; background: rgb(255 255 255 / .35); filter: none; }
-.slide.feature .facts { display: flex; gap: 24px; font-size: 14px; color: rgb(255 255 255 / .8); }
-.slide.feature .facts b { font-size: 30px; font-weight: 900; color: #fff; }
+.slide.feature .spark i { width: 5px; border-radius: 3px; background: var(--c); filter: var(--spark-filter); }
+.slide.feature .spark i.zero { width: 5px; height: 5px !important; border-radius: 50%; background: color-mix(in srgb, var(--hero-fg) 35%, transparent); filter: none; }
+.slide.feature .facts { display: flex; gap: 24px; font-size: 14px; color: color-mix(in srgb, var(--hero-fg) 80%, transparent); }
+.slide.feature .facts b { font-size: 30px; font-weight: 900; color: var(--hero-fg); }
 .slide.feature .pts { display: flex; align-items: baseline; gap: 8px; line-height: .9; }
 .slide.feature .pts b { font-size: 88px; font-weight: 300; letter-spacing: -.03em; }
 .slide.feature .pts span { font-size: 20px; font-weight: 700; }

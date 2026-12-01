@@ -18,7 +18,7 @@ Formula 1 일정·결과·순위·분석·라이브(시뮬레이션)·AI를 한 
 
 ## 기술 스택
 
-- **프론트트:** HTML / CSS / JavaScript(ES 모듈), 멀티페이지. 프레임워크·차트 라이브러리 없이 SVG·Canvas로 직접 구현
+- **프론트:** HTML / CSS / JavaScript(ES 모듈), 멀티페이지. 프레임워크·차트 라이브러리 없이 SVG·Canvas로 직접 구현
 - **서버:** Node.js 20+, Express 5, `pg`(SQL 직접 작성), 인증은 Node 내장 `crypto`(scrypt + JWT HS256)
 - **DB:** Supabase Postgres
 - **데이터:** [Jolpica F1](https://github.com/jolpica/jolpica-f1)(일정·결과·랩·피트스톱), [OpenF1](https://openf1.org)(스틴트·섹터·위치) — 스크립트로 미리 수집해 DB에 저장하고, 화면은 자체 API만 호출
