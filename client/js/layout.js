@@ -55,11 +55,11 @@ function themeButton() {
 
 // 시즌 선택기: 선택값은 URL(?season=)에 둔다. 값이 없으면 서버가 최신 시즌을 쓴다.
 function seasonSelect() {
-  const sel = h('select', { 'aria-label': '시즌' });
+  const sel = h('select', { 'aria-label': '시즌', title: '시즌' });
   sel.addEventListener('change', () => setUrlParams({ season: sel.value, round: null, race: null }));
   api('/seasons').then(({ seasons }) => {
     const cur = urlParam('season') ?? String(seasons[0]);
-    sel.replaceChildren(...seasons.map((y) => h('option', { value: y, selected: String(y) === cur }, `${y} 시즌`)));
+    sel.replaceChildren(...seasons.map((y) => h('option', { value: y, selected: String(y) === cur }, String(y))));
   }).catch(() => sel.replaceChildren(h('option', null, '시즌')));
   return sel;
 }
