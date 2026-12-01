@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 const BASE = 'https://api.jolpi.ca/ergast/f1';
 const CACHE_DIR = fileURLToPath(new URL('../../data/raw/jolpica/', import.meta.url)); // pathname은 한글 경로를 %인코딩해 버린다
 const GAP_MS = 400;
+// 클라이언트 이름을 밝힌다. Node 기본 요청은 12.01 기준 Cloudflare가 계속 403으로 막았다(curl은 200).
+const HEADERS = { 'User-Agent': 'f1-pitwall/1.0 (student course project)' };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let lastCall = 0;
@@ -24,9 +26,9 @@ async function fetchJson(url, tries = 4) {
     if (wait > 0) await sleep(wait);
     lastCall = Date.now();
     try {
-      const res = await fetch(url);
+      const res = await fetch(url, { headers: HEADERS });
       if (res.ok) return await res.json();
-      // 403은 Cloudflare가 잠깐 막는 경우(같은 주소가 곧 200)라 429와 같이 기다렸다 재시도한다
+      // 403은 Cloudflare가 막는 경우라 429와 같이 기다렸다 재시도한다
       if (res.status === 429 || res.status === 403) {
         if (++bursts > 3) throw new RateLimitError(`호출 한도(${res.status}): ${url}`);
         console.warn(`  ${res.status} — ${bursts * 15}초 대기 후 재시도 ${bursts}/3`);
