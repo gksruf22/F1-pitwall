@@ -18,3 +18,6 @@ data/collect-state.json
 
 # 보고서·AI 기록 등 문서(로컬 전용, GitHub 비공개)
 docs/
+
+# Claude Code 작업 지침(로컬 전용)
+CLAUDE.md
