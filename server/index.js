@@ -28,6 +28,33 @@ const clientDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '../cl
 
 // Render는 프록시 1단 뒤에서 동작한다: req.ip를 실제 접속 주소로(로그인·AI 한도에 사용)
 app.set('trust proxy', 1);
+app.disable('x-powered-by');
+
+// 보안 응답 헤더: 스크립트는 자기 서버만, 이미지는 F1 공식 이미지 주소, 글꼴은 Google Fonts만 허용한다.
+// style 속성(h()의 style:)을 쓰므로 style-src에 'unsafe-inline'이 필요하다.
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  'font-src https://fonts.gstatic.com',
+  "img-src 'self' data: https://media.formula1.com https://www.formula1.com",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join('; ');
+app.use((req, res, next) => {
+  res.set({
+    'Content-Security-Policy': CSP,
+    'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+    'X-Frame-Options': 'DENY',
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  });
+  next();
+});
 app.use(express.json());
 app.use('/api/health', health);
 app.use('/api/auth', auth);
@@ -55,6 +82,9 @@ app.use('/api', (req, res) => {
 // 리플레이 위치 샘플(대용량 JSON)은 DB가 아니라 파일로 정적 서빙한다.
 app.use('/data/replay', express.static(path.join(path.dirname(fileURLToPath(import.meta.url)), '../data/replay')));
 app.use(express.static(clientDir));
+
+// 없는 화면 주소는 한국어 404 화면으로 응답한다.
+app.use((req, res) => res.status(404).sendFile(path.join(clientDir, '404.html')));
 
 // 처리하지 못한 오류는 여기서 한 번에 응답한다(상세 내용은 로그에만 남긴다).
 app.use((err, req, res, next) => {
