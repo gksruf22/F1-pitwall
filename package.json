@@ -22,7 +22,8 @@
     "export:prompts": "node scripts/export-prompts.js",
     "collect:photos": "node scripts/headshots.js",
     "collect:team-images": "node scripts/team-images.js",
-    "collect:circuit-maps": "node scripts/circuit-maps.js"
+    "collect:circuit-maps": "node scripts/circuit-maps.js",
+    "seed:demo": "node scripts/seed-demo.js"
   },
   "dependencies": {
     "dotenv": "^18.0.10",
