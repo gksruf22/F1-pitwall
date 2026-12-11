@@ -237,11 +237,12 @@ tbody tr:hover { background: var(--surface-2); }
 
 /* 프로필 카드 */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
-a.pcard { display: block; text-decoration: none; background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--c, var(--border)); border-radius: var(--radius); padding: 16px; }
+a.pcard { display: flex; flex-direction: column; text-decoration: none; background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--c, var(--border)); border-radius: var(--radius); padding: 16px; }
 a.pcard:hover { border-color: var(--muted); border-top-color: var(--c, var(--muted)); }
 .pcard .no { font-size: 32px; font-weight: 900; color: var(--c, var(--muted)); line-height: 1; }
 .pcard .nm { font-weight: 700; font-size: 16px; margin-top: 8px; }
-.pcard .meta { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+/* 이름·소속 줄 수가 카드마다 달라도 순위 줄과 차량 사진은 카드 아래에 맞춘다(같은 줄 카드는 높이가 같다) */
+.pcard .meta { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 10px; }
 .head-bar { border-left: 6px solid var(--c, var(--accent)); padding-left: 16px; }
 /* 드라이버 사진: 팀 컬러 원 배경 위에 얼굴(사진 위쪽) 기준으로 자른다 */
 .headshot { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; object-position: top; background: color-mix(in srgb, var(--c, var(--border)) 30%, var(--surface-2)); }
