@@ -13,7 +13,7 @@ mountLayout('schedule');
 const app = document.getElementById('app');
 const SPEEDS = [1, 10, 30, 60, 120];
 let speed = SPEEDS.includes(Number(urlParam('speed'))) ? Number(urlParam('speed')) : 30;
-const STATE = { GREEN: ['그린', 'ok'], SC: ['세이프티카', 'warn'], VSC: ['가상 세이프티카', 'warn'], RED: ['레드 플래그', 'bad'], FINISHED: ['종료', ''] };
+const STATE = { GREEN: ['그린', 'ok'], SC: ['세이프티카', 'warn'], VSC: ['버추얼 세이프티카', 'warn'], RED: ['레드 플래그', 'bad'], FINISHED: ['종료', ''] };
 
 const clock = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
 const eventText = (e) => {
@@ -22,7 +22,7 @@ const eventText = (e) => {
     case 'GREEN_FLAG': return '그린 플래그';
     case 'RED_FLAG': return '레드 플래그';
     case 'SAFETY_CAR': {
-      const name = d.kind === 'VSC' ? '가상 세이프티카' : '세이프티카';
+      const name = d.kind === 'VSC' ? '버추얼 세이프티카' : '세이프티카';
       return d.state === 'DEPLOYED' && /DEPLOYED/.test(d.message ?? 'DEPLOYED') ? `${name} 투입` : `${name} 종료${d.kind === 'VSC' ? '' : ' 예고'}`;
     }
     case 'PIT_IN': return `${e.driver} 피트 인${d.stopMs ? ` (정지 ${(d.stopMs / 1000).toFixed(1)}초)` : ''}`;

@@ -74,7 +74,7 @@ function build(meta, pos) {
       if (e.t > t) break;
       if (e.type === 'RED_FLAG') s = ['레드 플래그', 'bad'];
       else if (e.type === 'GREEN_FLAG') s = ['그린', 'ok'];
-      else if (e.type === 'SAFETY_CAR') s = e.data?.state === 'DEPLOYED' && /DEPLOYED/.test(e.data?.message ?? 'DEPLOYED') ? [e.data.kind === 'VSC' ? '가상 세이프티카' : '세이프티카', 'warn'] : ['그린', 'ok'];
+      else if (e.type === 'SAFETY_CAR') s = e.data?.state === 'DEPLOYED' && /DEPLOYED/.test(e.data?.message ?? 'DEPLOYED') ? [e.data.kind === 'VSC' ? '버추얼 세이프티카' : '세이프티카', 'warn'] : ['그린', 'ok'];
     }
     return s;
   }
