@@ -1,4 +1,4 @@
-// 레이스 분석(/strategy.html?tab=pace|stint|pit): 레이스 페이스(레이스 단위)·스틴트·스피드트랩(수집 3건)·피트스톱 통계(시즌 단위).
+// 레이스 분석(/strategy.html?tab=pace|stint|pit): 레이스 페이스(레이스 단위)·스틴트·스피드트랩(OpenF1 수집 레이스)·피트스톱 통계(시즌 단위).
 import { h, mount } from '../dom.js';
 import { api, urlParam, setUrlParams } from '../api.js';
 import { mountLayout, raceTabs } from '../layout.js';
@@ -86,7 +86,7 @@ function stintView(d) {
   ], st.top.map((r, i) => ({ ...r, rank: i + 1 })));
 
   return [
-    h('p', { class: 'muted' }, 'OpenF1로 수집한 레이스 3건만 제공합니다. 막대에 마우스를 올리면 구간과 피트 정지 시간이 보입니다.'),
+    h('p', { class: 'muted' }, 'OpenF1 타이어 데이터 기준(위치 데이터가 없는 모나코 제외). 막대에 마우스를 올리면 구간과 피트 정지 시간이 보입니다.'),
     block('타이어 전략', gantt({ rows, total: d.totalLaps, title: '드라이버별 스틴트 전략' }), '결승 순위 순 · S 소프트 / M 미디엄 / H 하드'),
     block('컴파운드 요약', statTable),
     st.top.length ? block('스피드트랩 Top 15', topTable, '드라이버별 최고 속도') : null,
@@ -137,7 +137,7 @@ function pitView(d) {
     block('그랑프리별 평균', lineChart({ series: [{ id: 'all', label: '전체 평균', color: 'var(--text)', dashed: true, values: d.rounds.map((r) => r.avgLaneMs) }, ...teamSeries], xLabels: d.rounds.map((r) => `R${r.round}`), visible: ['all'], format: sec, title: '그랑프리별 평균 통과 시간 선 차트', auto: true, asc: true, left: 60 }), '범례에서 팀을 켜서 비교합니다 · 서킷마다 피트레인 길이가 달라 값이 다릅니다'),
     block('컨스트럭터별 평균', barChart({ items: bars(d.teams, (x) => x.name), format: plus, title: '컨스트럭터별 평균 피트스톱' }), '가장 빠른 팀 대비 · 레이스 중앙값 기준'),
     block('드라이버별 평균', barChart({ items: bars(d.drivers, (x) => x.code ?? x.name), format: plus, title: '드라이버별 평균 피트스톱' }), '가장 빠른 드라이버 대비 · 5회 이상'),
-    stopTable ? block('정지 시간 (수집 3개 레이스)', stopTable, `OpenF1 정지 시간 · ${d.stopRaces.join(', ')}`) : null,
+    stopTable ? block(`정지 시간 (OpenF1 수집 ${d.stopRaces.length}개 레이스)`, stopTable, 'OpenF1 정지 시간 · 타이어 교체로 멈춰 있던 시간') : null,
   ];
 }
 
