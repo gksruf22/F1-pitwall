@@ -5,9 +5,10 @@ import { mountLayout } from '../layout.js';
 import { load, table, colorBar, change, skeleton, photo } from '../ui.js';
 import { getAuth, send } from '../auth.js';
 import { teamColor } from '../teams.js';
-import { kstDate, kstTime, parts, points, codeName } from '../format.js';
+import { kstDate, kstTime, parts, points } from '../format.js';
 import { newsItem } from '../news-item.js';
 import { mount } from '../dom.js';
+import { slideDriver, slideTeam, carousel } from '../hero.js';
 
 mountLayout('home');
 const app = document.getElementById('app');
@@ -48,59 +49,6 @@ function slideNextRace(race) {
       start && countdown(start)));
 }
 
-// 드라이버·팀 슬라이드: 배경에 큰 반투명 대문자(드라이버 성·팀 이름), 오른쪽에 사진이 그라데이션으로 사라지고,
-// 왼쪽 아래에 라운드별 포인트 막대·순위·승수·포인트를 둔다. 슬라이드 전체가 상세 페이지 링크.
-const pad2 = (n) => String(n).padStart(2, '0');
-function sparkBars(values) {
-  const max = Math.max(1, ...values);
-  return h('div', { class: 'spark', 'aria-hidden': 'true' },
-    values.map((v) => h('i', { class: v ? null : 'zero', style: `height:${v ? Math.max(8, (v / max) * 100) : 6}%` })));
-}
-function featureSlide({ href, color, ghost, image, imageClass, label, title, sub, badge, bars, st }) {
-  return h('a', { class: 'slide feature', href, style: `--c:${color}`, 'aria-label': title }, // 이름은 배경 글자로만 보여 준다
-    h('div', { class: 'ghost', 'aria-hidden': 'true' }, ghost),
-    photo(image, '', imageClass),
-    h('div', { class: 'info' },
-      h('span', { class: 'chip' }, label),
-      badge,
-      h('div', { class: 'sub' }, sub),
-      bars.length ? sparkBars(bars) : null,
-      h('div', { class: 'facts' },
-        h('span', null, h('b', { class: 'num' }, st ? pad2(st.position) : '–'), ' 위'),
-        h('span', null, h('b', { class: 'num' }, pad2(st?.wins ?? 0)), ' 승')),
-      h('div', { class: 'pts' }, h('b', { class: 'num' }, points(st?.points ?? 0)), h('span', null, 'PTS'))));
-}
-function slideDriver(d, fav) {
-  const { driver, entry, standing } = d;
-  return featureSlide({
-    href: `/driver.html?id=${encodeURIComponent(driver.id)}&season=${d.season}`,
-    color: teamColor(entry?.teamId, entry?.color),
-    ghost: codeName(driver.name, driver.code).toUpperCase(), // 3글자 코드가 가리키는 성(ANT → ANTONELLI)
-    image: driver.portrait, imageClass: 'portrait',
-    label: fav ? '즐겨찾기 드라이버' : '드라이버 챔피언십 선두',
-    title: driver.name,
-    sub: [entry?.teamName, entry?.number && `#${entry.number}`].filter(Boolean).join(' · '),
-    bars: d.results.filter((r) => r.position != null).map((r) => (r.points ?? 0) + (r.sprintPoints ?? 0)),
-    st: standing,
-  });
-}
-function slideTeam(t, fav) {
-  const { team, standing } = t;
-  return featureSlide({
-    href: `/team.html?id=${encodeURIComponent(team.id)}&season=${t.season}`,
-    color: teamColor(team.id, team.color),
-    ghost: team.name.toUpperCase(),
-    image: team.car, imageClass: 'car',
-    label: fav ? '즐겨찾기 팀' : '컨스트럭터 챔피언십 선두',
-    badge: h('div', { class: 'team-id' }, photo(team.logo, `${team.name} 로고`, 'team-logo'),
-      t.drivers.filter((x) => x.number).slice(0, 3).map((x) => h('b', { class: 'num' }, x.number))),
-    title: team.name,
-    sub: t.drivers.map((x) => x.code).filter(Boolean).join(' · '),
-    bars: t.results.map((r) => r.points),
-    st: standing,
-  });
-}
-
 // 히어로에 띄울 대상: 로그인했고 즐겨찾기가 있으면 즐겨찾기(최대 6개), 아니면 드라이버·컨스트럭터 1위.
 // 각 대상은 상세 API(드라이버·팀)를 재사용하고, 하나가 실패해도 나머지는 보여 준다.
 async function featureSlides(season, c) {
@@ -113,31 +61,7 @@ async function featureSlides(season, c) {
   const loaded = await Promise.allSettled(list.map((f) =>
     api(`/${f.kind === 'driver' ? 'drivers' : 'teams'}/${encodeURIComponent(f.id)}`, { season })));
   return loaded.flatMap((r, i) => (r.status === 'fulfilled'
-    ? [list[i].kind === 'driver' ? slideDriver(r.value, favs.length > 0) : slideTeam(r.value, favs.length > 0)] : []));
-}
-
-function carousel(slides) {
-  const wrap = h('section', { class: 'hero', 'aria-roledescription': 'carousel', 'aria-label': '시즌 하이라이트' });
-  const dots = h('div', { class: 'dots' });
-  let i = 0, timer;
-  const show = (n) => {
-    i = (n + slides.length) % slides.length;
-    slides.forEach((el, k) => el.classList.toggle('on', k === i));
-    [...dots.children].forEach((d, k) => d.setAttribute('aria-current', k === i ? 'true' : 'false'));
-  };
-  slides.forEach((_, k) => dots.append(h('button', { 'aria-label': `${k + 1}번 슬라이드`, onclick: () => { show(k); restart(); } })));
-  const restart = () => {
-    clearInterval(timer);
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      timer = setInterval(() => (wrap.isConnected ? show(i + 1) : clearInterval(timer)), 7000); // 교체된 캐러셀은 멈춘다
-    }
-  };
-  wrap.append(...slides,
-    h('button', { class: 'arrow prev', 'aria-label': '이전', onclick: () => { show(i - 1); restart(); } }, '‹'),
-    h('button', { class: 'arrow next', 'aria-label': '다음', onclick: () => { show(i + 1); restart(); } }, '›'),
-    dots);
-  show(0); restart();
-  return wrap;
+    ? [list[i].kind === 'driver' ? slideDriver(r.value, favs.length ? '즐겨찾기 드라이버' : '드라이버 챔피언십 선두') : slideTeam(r.value, favs.length ? '즐겨찾기 팀' : '컨스트럭터 챔피언십 선두')] : []));
 }
 
 // 페이지는 바로 그리고, 드라이버·팀 슬라이드는 상세 API가 오면 캐러셀을 다시 만들어 채운다(실패하면 다음 GP만).

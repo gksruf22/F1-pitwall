@@ -41,10 +41,21 @@ router.post('/login', async (req, res) => {
   res.json(session(rows[0]));
 });
 
+// 내 정보(헤더 프로필 창): 기본 정보 + 활동 요약(글·댓글·즐겨찾기 수, 이번 시즌 Fantasy 점수)
 router.get('/me', requireAuth, async (req, res) => {
-  const { rows } = await query('SELECT id, email, nickname FROM app_user WHERE id = $1', [req.userId]);
+  const { rows } = await query(
+    `SELECT u.id, u.email, u.nickname, u.created_utc,
+            (SELECT count(*) FROM post p WHERE p.user_id = u.id)::int AS posts,
+            (SELECT count(*) FROM comment c WHERE c.user_id = u.id)::int AS comments,
+            (SELECT count(*) FROM favorite f WHERE f.user_id = u.id)::int AS favorites,
+            (SELECT max(season) FROM race) AS season,
+            (SELECT COALESCE(sum(fp.score), 0)::int FROM fantasy_prediction fp JOIN race ra ON ra.id = fp.race_id
+              WHERE fp.user_id = u.id AND ra.season = (SELECT max(season) FROM race)) AS fantasy
+       FROM app_user u WHERE u.id = $1`, [req.userId]);
   if (!rows.length) throw new HttpError(401, 'UNAUTHORIZED', '로그인이 필요합니다.');
-  res.json({ user: publicUser(rows[0]) });
+  const u = rows[0];
+  res.json({ user: { ...publicUser(u), createdUtc: u.created_utc },
+    stats: { posts: u.posts, comments: u.comments, favorites: u.favorites, season: u.season, fantasy: u.fantasy } });
 });
 
 export default router;
