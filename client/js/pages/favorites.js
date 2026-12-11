@@ -23,7 +23,7 @@ load(body, () => send('GET', '/favorites'), ({ favorites }) => {
   const stage = h('div');
   const cache = {};
   const select = (kind) => {
-    mount(nav, tabs(Object.entries(KINDS).map(([key, k]) => ({ key, label: `${k.label} ${of(key).length}` })), kind, select));
+    mount(nav, tabs(Object.entries(KINDS).map(([key, k]) => ({ key, label: k.label })), kind, select));
     const list = of(kind), k = KINDS[kind];
     if (!list.length) return mount(stage, emptyState(`즐겨찾기한 ${k.label}가 없습니다.`));
     cache[kind] ??= Promise.allSettled(list.map((f) => api(`/${k.path}/${encodeURIComponent(f.id)}`, { season })))
