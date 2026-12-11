@@ -54,8 +54,16 @@ router.get('/me', requireAuth, async (req, res) => {
        FROM app_user u WHERE u.id = $1`, [req.userId]);
   if (!rows.length) throw new HttpError(401, 'UNAUTHORIZED', '로그인이 필요합니다.');
   const u = rows[0];
+  // 최근 내 글·댓글(각 10개)
+  const [{ rows: posts }, { rows: comments }] = await Promise.all([
+    query(`SELECT p.id, p.title, p.created_utc AS "createdUtc", (SELECT count(*) FROM comment c WHERE c.post_id = p.id)::int AS comments
+             FROM post p WHERE p.user_id = $1 ORDER BY p.created_utc DESC LIMIT 10`, [u.id]),
+    query(`SELECT c.id, c.body, c.created_utc AS "createdUtc", p.id AS "postId", p.title AS "postTitle"
+             FROM comment c JOIN post p ON p.id = c.post_id WHERE c.user_id = $1 ORDER BY c.created_utc DESC LIMIT 10`, [u.id]),
+  ]);
   res.json({ user: { ...publicUser(u), createdUtc: u.created_utc },
-    stats: { posts: u.posts, comments: u.comments, favorites: u.favorites, season: u.season, fantasy: u.fantasy } });
+    stats: { posts: u.posts, comments: u.comments, favorites: u.favorites, season: u.season, fantasy: u.fantasy },
+    recentPosts: posts, recentComments: comments });
 });
 
 export default router;
