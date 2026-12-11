@@ -3,11 +3,11 @@
 import { h, mount } from '../dom.js';
 import { api, urlParam, setUrlParams } from '../api.js';
 import { mountLayout, raceTabs } from '../layout.js';
-import { load, tabs, emptyState, errorState, skeleton } from '../ui.js';
+import { load, emptyState, errorState, skeleton } from '../ui.js';
 import { teamColor } from '../teams.js';
 import { trackMap } from '../trackmap.js';
 
-mountLayout('schedule');
+mountLayout('analysis');
 const app = document.getElementById('app');
 const SPEEDS = [1, 5, 10, 30, 60];
 const clock = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
@@ -53,7 +53,9 @@ function build(meta, pos) {
   const slider = h('input', { type: 'range', min: 1, max: meta.totalLaps, value: 1, step: 1, 'aria-label': '랩 슬라이더' });
   slider.addEventListener('input', () => seek(leaderEnd[Number(slider.value) - 1] ?? 0));
   const speedTabs = h('div');
-  const renderSpeed = () => mount(speedTabs, tabs(SPEEDS.map((s) => ({ key: s, label: `${s}×` })), speed, (s) => { speed = s; renderSpeed(); }));
+  // 배속: 라이브와 같은 작은 버튼 묶음(내비 탭과 구분)
+  const renderSpeed = () => mount(speedTabs, h('div', { class: 'seg', role: 'group', 'aria-label': '재생 배속' },
+    SPEEDS.map((sp) => h('button', { type: 'button', 'aria-pressed': String(sp === speed), onclick: () => { speed = sp; renderSpeed(); } }, `${sp}×`))));
   renderSpeed();
   const pill = h('span', { class: 'pill ok' }, '그린');
   const orderList = h('ol', { class: 'order' });

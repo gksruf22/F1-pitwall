@@ -23,13 +23,13 @@ export async function load(container, task, render, skel = skeleton()) {
   }
 }
 
-// columns: [{ label, render(row), align, class }]
+// columns: [{ label, render(row), align, class, hideSm }] — hideSm: 좁은 화면(600px 이하)에서 숨기는 열
 export function table(columns, rows) {
   return h('div', { class: 'table-wrap' },
     h('table', null,
-      h('thead', null, h('tr', null, columns.map((c) => h('th', { class: c.align === 'right' ? 'r' : '' }, c.label)))),
+      h('thead', null, h('tr', null, columns.map((c) => h('th', { class: [c.align === 'right' ? 'r' : '', c.hideSm ? 'hide-sm' : ''].join(' ').trim() }, c.label)))),
       h('tbody', null, rows.map((row) =>
-        h('tr', null, columns.map((c) => h('td', { class: [c.align === 'right' ? 'r num' : '', c.class ?? ''].join(' ').trim() }, c.render(row))))))));
+        h('tr', null, columns.map((c) => h('td', { class: [c.align === 'right' ? 'r num' : '', c.class ?? '', c.hideSm ? 'hide-sm' : ''].join(' ').trim() }, c.render(row))))))));
 }
 
 export const colorBar = (color) => h('span', { class: 'bar', style: `background:${color}` });

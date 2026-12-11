@@ -13,7 +13,7 @@ import { lineChart } from '../chart-line.js';
 import { teamColor } from '../teams.js';
 import { lapTime } from '../format.js';
 
-mountLayout('schedule');
+mountLayout('analysis');
 const app = document.getElementById('app');
 const head = h('div', { class: 'page-head' });
 const body = h('div', { class: 'stack' });

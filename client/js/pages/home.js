@@ -31,12 +31,8 @@ function countdown(startUtc) {
 
 // 다음 그랑프리: 드라이버·팀 슬라이드와 같은 구성 — 도시 이름을 큰 반투명 대문자로, 오른쪽에 공식 트랙 지도,
 // 왼쪽 아래에 라운드·GP·서킷·결승 시각(KST)과 큰 카운트다운. 슬라이드 전체가 서킷 상세 링크.
-function slideNextRace(race) {
-  if (!race) {
-    return h('div', { class: 'slide feature', style: '--c:var(--accent)' },
-      h('div', { class: 'ghost', 'aria-hidden': 'true' }, 'SEASON END'),
-      h('div', { class: 'info' }, h('span', { class: 'chip' }, '다음 그랑프리'), h('div', { class: 'sub' }, '이번 시즌 일정이 모두 끝났습니다')));
-  }
+function slideNextRace(race, summary) {
+  if (!race) return slideSeasonEnd(summary);
   const start = race.sessions?.find((x) => x.type === 'R')?.startUtc;
   return h('a', { class: 'slide feature', href: `/circuit.html?id=${encodeURIComponent(race.circuit_id)}`, style: '--c:var(--accent)', 'aria-label': race.name },
     h('div', { class: 'ghost', 'aria-hidden': 'true' }, (race.locality ?? race.circuit_name ?? race.name).toUpperCase()),
@@ -64,10 +60,37 @@ async function featureSlides(season, c) {
     ? [list[i].kind === 'driver' ? slideDriver(r.value, favs.length ? '즐겨찾기 드라이버' : '드라이버 챔피언십 선두') : slideTeam(r.value, favs.length ? '즐겨찾기 팀' : '컨스트럭터 챔피언십 선두')] : []));
 }
 
+// 시즌 종료(다음 그랑프리 없음): 챔피언과 최종 순위 Top 3. 바탕은 챔피언 팀 컬러, 배경 글자는 시즌 연도.
+// 다음 시즌 일정이 들어오면 /races/next가 그 레이스를 주므로 자동으로 다음 그랑프리 슬라이드로 바뀐다.
+function slideSeasonEnd(summary) {
+  const champ = summary?.championship?.driverLeader;
+  const top = (summary?.topDrivers ?? []).slice(0, 3);
+  if (!champ) {
+    return h('div', { class: 'slide feature', style: '--c:var(--accent)' },
+      h('div', { class: 'info' }, h('span', { class: 'chip' }, '시즌 종료'), h('div', { class: 'sub' }, '이번 시즌 일정이 모두 끝났습니다')));
+  }
+  const y = summary.season;
+  return h('a', { class: 'slide feature season-end', href: `/standings.html?season=${y}`, style: `--c:${teamColor(champ.teamId, champ.color)}`, 'aria-label': `${y} 시즌 최종 순위` },
+    h('div', { class: 'ghost', 'aria-hidden': 'true' }, String(y)),
+    h('ol', { class: 'final-top' }, top.map((d) =>
+      h('li', { style: `--t:${teamColor(d.teamId, d.color)}` },
+        h('span', { class: 'p num' }, d.position),
+        h('span', { class: 'nm' }, h('b', null, d.code), h('small', null, d.teamName ?? '')),
+        h('span', { class: 'pt num' }, points(d.points), h('small', null, 'PTS'))))),
+    h('div', { class: 'info' },
+      h('span', { class: 'chip' }, `${y} 시즌 종료`),
+      h('div', { class: 'sub' }, `월드 챔피언 · ${champ.teamName ?? ''}`),
+      h('div', { class: 'champ' }, champ.name),
+      h('div', { class: 'facts' },
+        h('span', null, h('b', { class: 'num' }, String(champ.wins ?? 0).padStart(2, '0')), ' 승'),
+        summary.championship.driverGap != null && h('span', null, h('b', { class: 'num' }, `+${points(summary.championship.driverGap)}`), ' 점 차'))));
+}
+
 // 페이지는 바로 그리고, 드라이버·팀 슬라이드는 상세 API가 오면 캐러셀을 다시 만들어 채운다(실패하면 다음 GP만).
-function heroBox(next, season, c) {
-  const box = h('div', null, carousel([slideNextRace(next)]));
-  featureSlides(season, c).then((f) => { if (f.length) mount(box, carousel([slideNextRace(next), ...f])); }, () => {});
+function heroBox(next, season, summary) {
+  const c = summary.championship;
+  const box = h('div', null, carousel([slideNextRace(next, summary)]));
+  featureSlides(season, c).then((f) => { if (f.length) mount(box, carousel([slideNextRace(next, summary), ...f])); }, () => {});
   return box;
 }
 
@@ -95,7 +118,7 @@ load(root, async () => {
   const { progress, championship: c, lastRace, topDrivers } = summary;
   const pct = Math.round((progress.done / progress.total) * 100);
   return [
-    heroBox(next, season, c),
+    heroBox(next, season, summary),
     podium(lastRace, summary.season),
     h('div', { class: 'grid cols-4' },
       statCard('시즌 진행률', `${progress.done}/${progress.total}`, `${pct}% 완료`,

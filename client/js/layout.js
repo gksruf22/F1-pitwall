@@ -133,11 +133,12 @@ export function raceTabs(active, race) {
     h('a', { href: to, 'aria-current': key === active ? 'page' : null }, label)));
 }
 
-// 분석 페이지 공통 탭 (일관성 · 드라이버 비교 · 언더컷/오버컷)
+// 분석 페이지 공통 탭 (레이스 분석 · 일관성 · 드라이버 비교 · 언더컷/오버컷). 레이스 분석은 레이스별 탭(페이스·스틴트·라이브 등)으로 이어진다.
 export function analysisTabs(active) {
   const season = urlParam('season');
   const q = season ? `?season=${encodeURIComponent(season)}` : '';
   return h('nav', { class: 'tabs', 'aria-label': '분석' }, [
+    ['race', '/strategy.html', '레이스 분석'],
     ['consistency', '/consistency.html', '일관성'],
     ['h2h', '/h2h.html', '드라이버 비교'],
     ['undercut', '/undercut.html', '언더컷/오버컷'],

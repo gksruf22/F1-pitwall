@@ -1,5 +1,5 @@
 // 라이브 타이밍(시뮬레이션): 서버가 SSE로 보내는 과거 레이스 순위표·이벤트를 그대로 그린다. 실제 실시간 데이터가 아니다.
-import { h, mount } from '../dom.js';
+import { h, s, mount } from '../dom.js';
 import { api, urlParam, setUrlParams } from '../api.js';
 import { mountLayout, raceTabs } from '../layout.js';
 import { table, tabs, colorBar, emptyState, errorState, skeleton } from '../ui.js';
@@ -9,11 +9,18 @@ import { tyreInfo } from '../tyre.js';
 import { lapTime } from '../format.js';
 import { chatBox } from '../ai-chat.js';
 
-mountLayout('schedule');
+mountLayout('analysis');
 const app = document.getElementById('app');
 const SPEEDS = [1, 10, 30, 60, 120];
 let speed = SPEEDS.includes(Number(urlParam('speed'))) ? Number(urlParam('speed')) : 30;
 const STATE = { GREEN: ['그린', 'ok'], SC: ['세이프티카', 'warn'], VSC: ['버추얼 세이프티카', 'warn'], RED: ['레드 플래그', 'bad'], FINISHED: ['종료', ''] };
+
+// 재생·일시정지 아이콘(현재 글자색)
+const icon = (...kids) => s('svg', { viewBox: '0 0 24 24', width: 18, height: 18, fill: 'currentColor', 'aria-hidden': 'true' }, ...kids);
+const playIcon = () => icon(s('path', { d: 'M7 4.5v15l12.5-7.5z' }));
+const pauseIcon = () => icon(s('rect', { x: 6, y: 4.5, width: 4, height: 15, rx: 1 }), s('rect', { x: 14, y: 4.5, width: 4, height: 15, rx: 1 }));
+const replayIcon = () => s('svg', { viewBox: '0 0 24 24', width: 18, height: 18, fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' },
+  s('path', { d: 'M3 12a9 9 0 1 0 3-6.7' }), s('path', { d: 'M3 4v5h5' }));
 
 const clock = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
 const eventText = (e) => {
@@ -37,20 +44,20 @@ const columns = [
   { label: '순위', render: (r) => h('span', { class: 'pos num' }, r.pos) },
   { label: '드라이버', render: (r) => h('div', { class: 'who' }, colorBar(teamColor(r.teamId, r.color)), h('b', null, r.code),
     r.grid && r.laps ? h('span', { class: r.grid > r.pos ? 'up' : r.grid < r.pos ? 'down' : 'muted' }, r.grid === r.pos ? '–' : `${r.grid > r.pos ? '▲' : '▼'}${Math.abs(r.grid - r.pos)}`) : null) },
-  { label: '랩', align: 'right', render: (r) => r.laps },
+  { label: '랩', align: 'right', render: (r) => r.laps, hideSm: true },
   { label: '선두와', align: 'right', render: (r) => (r.out ? 'OUT' : gapText(r)) },
-  { label: '앞 차와', align: 'right', render: (r) => (r.intervalMs == null ? '–' : `+${(r.intervalMs / 1000).toFixed(3)}`), class: 'muted' },
-  { label: '직전 랩', align: 'right', render: (r) => (r.lastMs == null ? '–' : h('span', { class: r.lastMs === r.bestMs ? (r.overallBest ? 'best' : 'up') : '' }, lapTime(r.lastMs))) },
-  { label: '최고 랩', align: 'right', render: (r) => (r.bestMs == null ? '–' : lapTime(r.bestMs)), class: 'muted' },
-  { label: '타이어', render: (r) => { const [l, c] = tyreInfo(r.tyre); return h('span', { class: 'tyre', style: `border-color:${c}` }, l); } },
-  { label: '피트', align: 'right', render: (r) => r.pits },
+  { label: '앞 차와', align: 'right', render: (r) => (r.intervalMs == null ? '–' : `+${(r.intervalMs / 1000).toFixed(3)}`), class: 'muted', hideSm: true },
+  { label: '직전 랩', align: 'right', render: (r) => (r.lastMs == null ? '–' : h('span', { class: r.lastMs === r.bestMs ? (r.overallBest ? 'best' : 'up') : '' }, lapTime(r.lastMs))), hideSm: true },
+  { label: '최고 랩', align: 'right', render: (r) => (r.bestMs == null ? '–' : lapTime(r.bestMs)), class: 'muted', hideSm: true },
+  { label: '타이어', render: (r) => { const [l, c, name] = tyreInfo(r.tyre); return h('span', { class: 'tyre', style: `border-color:${c}`, title: name, 'aria-label': name }, l); } },
+  { label: '피트', align: 'right', render: (r) => r.pits, hideSm: true },
 ];
 
 const head = h('div', { class: 'page-head' });
 const body = h('div', { class: 'stack' });
 const nav = h('div');
 app.append(head, nav, body);
-let source = null, stopMap = null;
+let source = null, stopMap = null, onKey = null;
 
 function start(race, races) {
   const select = h('select', { 'aria-label': '레이스 선택' }, races.map((r) => h('option', { value: r.id, selected: r.id === race.id }, `R${r.round} ${r.name}`)));
@@ -62,10 +69,14 @@ function start(race, races) {
   const pill = h('span', { class: 'pill' }, '연결 중');
   const lapEl = h('b', { class: 'num' }, '–'), clockEl = h('span', { class: 'num muted' }, '0:00:00');
   const tbody = h('div', null, skeleton(8, 32));
-  const feed = h('ul', { class: 'feed', 'aria-live': 'polite' });
+  const feed = h('ul', { class: 'feed', 'aria-live': 'polite', 'data-empty': '아직 이벤트가 없습니다. 재생이 진행되면 피트스톱·세이프티카 등이 여기에 쌓입니다.' });
   const totalEl = h('span'), speedBox = h('div');
-  const renderSpeed = () => mount(speedBox, tabs(SPEEDS.map((s) => ({ key: s, label: `${s}×` })), speed, changeSpeed));
-  const bar = h('div', { class: 'filters' }, pill, h('span', null, '랩 ', lapEl, totalEl), clockEl, speedBox);
+  // 배속: 내비 탭과 구분되는 작은 버튼 묶음
+  const renderSpeed = () => mount(speedBox, h('div', { class: 'seg', role: 'group', 'aria-label': '재생 배속' },
+    SPEEDS.map((sp) => h('button', { type: 'button', 'aria-pressed': String(sp === speed), onclick: () => changeSpeed(sp) }, `${sp}×`))));
+  const playBtn = h('button', { class: 'btn icon-btn play', type: 'button' });
+  const scrub = h('input', { class: 'scrub', type: 'range', min: 0, max: 0, step: 1, value: 0, 'aria-label': '재생 위치' });
+  const bar = h('div', { class: 'live-bar' }, playBtn, pill, h('span', { class: 'lapno' }, '랩 ', lapEl, totalEl), scrub, clockEl, speedBox);
   const mapBox = h('section', { hidden: true });
   // AI 질문 박스: 보고 있는 레이스·현재 랩·상위 3명을 함께 보내 "지금" 기준으로 답하게 한다(스포일러 방지는 서버 지시문).
   let curLap = 0, top = [];
@@ -84,10 +95,12 @@ function start(race, races) {
   // 틱은 1초마다 오고 배속이 높으면 한 번에 수십 초를 건너뛰므로, 틱 사이는 같은 배속으로 시각을 보간한다.
   stopMap?.();
   let tickT = 0, tickAt = performance.now(), raf = 0, stopped = false, map = null, offsetMs = 0, loop = () => {};
+  let paused = false, metaEvents = [];
   stopMap = () => { stopped = true; cancelAnimationFrame(raf); map?.destroy(); };
   (async () => {
     try {
       const meta = await api(`/races/${race.id}/replay`);
+      metaEvents = meta.events; // 위치 이동(seek) 때 그 시점까지의 이벤트를 피드에 다시 채운다
       const res = await fetch(`/data/replay/${meta.sessionId}.json`);
       if (!res.ok || stopped) return;
       map = trackMap(await res.json(), meta.drivers, { labels: false, dot: 4 });
@@ -96,57 +109,92 @@ function start(race, races) {
       mapBox.hidden = false;
       map.layout();
       loop = () => {
-        map.draw(tickT + Math.min((performance.now() - tickAt) * speed, speed * 1000) + offsetMs);
+        map.draw((paused || ended ? tickT : tickT + Math.min((performance.now() - tickAt) * speed, speed * 1000)) + offsetMs);
         raf = requestAnimationFrame(loop);
       };
       loop();
     } catch { /* 트랙맵 없이 진행 */ }
   })();
 
-  // 배속을 바꿔도 페이지를 새로고침하지 않는다: 현재 시각(start)부터 같은 스트림을 새 배속으로 다시 연결한다.
-  let ended = false;
+  // 재생 제어: 일시정지는 스트림을 닫고 현재 시각을 기억한다. 재생·배속 변경·위치 이동은 그 시각(start)부터
+  // 같은 스트림을 다시 연결한다(페이지 새로고침 없음). 일시정지 중 위치를 옮기면 그 시점 순위표만 한 번 받아 그린다.
+  let ended = false, dragging = false;
   const seen = new Set(); // 재연결 때 겹치는 이벤트가 피드에 두 번 들어가지 않게 한다
+  const addEvent = (ev, atTop = true) => {
+    const key = `${ev.t}:${ev.type}:${ev.driver}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    const li = h('li', null, h('span', { class: 'muted num' }, `${ev.lap ? `${ev.lap}랩` : ''} `), eventText(ev));
+    atTop ? feed.prepend(li) : feed.append(li);
+    while (feed.children.length > 40) feed.lastChild.remove();
+  };
+  const syncPlay = () => {
+    const label = ended ? '처음부터 다시 재생' : paused ? '재생' : '일시정지';
+    playBtn.replaceChildren(ended ? replayIcon() : paused ? playIcon() : pauseIcon());
+    playBtn.setAttribute('aria-label', `${label} (스페이스바)`); playBtn.title = `${label} (스페이스바)`;
+  };
+  const restartMap = () => { cancelAnimationFrame(raf); if (map) loop(); };
   function connect(fromSec) {
     source?.close();
     ended = false;
+    syncPlay();
     source = new EventSource(`/api/races/${race.id}/stream?speed=${speed}${fromSec ? `&start=${fromSec}` : ''}`);
-    source.addEventListener('hello', (e) => { totalEl.textContent = ` / ${JSON.parse(e.data).totalLaps}`; });
+    source.addEventListener('hello', (e) => {
+      const d = JSON.parse(e.data);
+      totalEl.textContent = ` / ${d.totalLaps}`;
+      scrub.max = Math.ceil(d.endMs / 1000);
+    });
     source.addEventListener('tick', (e) => {
       const d = JSON.parse(e.data);
       const [label, kind] = STATE[d.state] ?? [d.state, ''];
       pill.textContent = label; pill.className = `pill ${kind}`;
       tickT = d.t; tickAt = performance.now();
-      lapEl.textContent = d.lap; clockEl.textContent = clock(d.t);
+      lapEl.textContent = d.lap;
+      if (!dragging) { clockEl.textContent = clock(d.t); scrub.value = Math.floor(d.t / 1000); }
       curLap = d.lap; top = d.board.slice(0, 3).map((r) => r.code);
       mount(tbody, table(columns, d.board));
+      if (paused) source.close(); // 일시정지 중 위치 이동: 한 장면만 받고 멈춘다
     });
-    source.addEventListener('race-event', (e) => {
-      const ev = JSON.parse(e.data);
-      const key = `${ev.t}:${ev.type}:${ev.driver}`;
-      if (seen.has(key)) return;
-      seen.add(key);
-      feed.prepend(h('li', null, h('span', { class: 'muted num' }, `${ev.lap ? `${ev.lap}랩` : ''} `), eventText(ev)));
-      while (feed.children.length > 40) feed.lastChild.remove();
-    });
-    source.addEventListener('end', () => { ended = true; source.close(); setTimeout(() => cancelAnimationFrame(raf), 1500); });
+    source.addEventListener('race-event', (e) => addEvent(JSON.parse(e.data)));
+    source.addEventListener('end', () => { ended = true; paused = false; source.close(); syncPlay(); setTimeout(() => cancelAnimationFrame(raf), 1500); });
     source.onerror = () => {
-      if (ended) return;
+      if (ended || paused) return;
       source.close(); // 자동 재연결하면 처음부터 다시 시작하므로 직접 다시 시도하게 한다.
       mount(body, errorState('연결이 끊어졌습니다.', () => start(race, races)));
     };
   }
-  function changeSpeed(s) {
-    if (s === speed) return;
-    const from = ended ? 0 : Math.floor(tickT / 1000); // 끝난 뒤에 바꾸면 처음부터 다시 재생
-    speed = s;
-    const q = new URLSearchParams(location.search); q.set('speed', s);
+  // 위치 이동: 그 시점까지의 이벤트로 피드를 다시 채우고 그 시각부터 연결한다
+  function seek(sec) {
+    seen.clear(); feed.replaceChildren();
+    metaEvents.filter((ev) => ev.t <= sec * 1000).slice(-40).forEach((ev) => addEvent(ev));
+    tickT = sec * 1000; tickAt = performance.now();
+    restartMap();
+    connect(sec);
+  }
+  function togglePlay() {
+    if (ended) { paused = false; return seek(0); }
+    paused = !paused;
+    if (paused) { source?.close(); syncPlay(); } else { tickAt = performance.now(); restartMap(); connect(Math.floor(tickT / 1000)); }
+  }
+  function changeSpeed(sp) {
+    if (sp === speed) return;
+    speed = sp;
+    const q = new URLSearchParams(location.search); q.set('speed', sp);
     history.replaceState(null, '', `?${q}`); // 새로고침해도 같은 배속을 유지한다
     renderSpeed();
-    if (from === 0) { seen.clear(); feed.replaceChildren(); tickT = 0; }
-    cancelAnimationFrame(raf);
-    if (map) loop();
-    connect(from);
+    if (paused || ended) return; // 멈춰 있으면 다음 재생 때 새 배속이 적용된다
+    restartMap();
+    connect(Math.floor(tickT / 1000));
   }
+  playBtn.addEventListener('click', togglePlay);
+  scrub.addEventListener('input', () => { dragging = true; clockEl.textContent = clock(scrub.value * 1000); });
+  scrub.addEventListener('change', () => { dragging = false; ended = false; seek(Number(scrub.value)); });
+  if (onKey) document.removeEventListener('keydown', onKey);
+  onKey = (e) => { // 스페이스바: 재생/일시정지 (입력칸·버튼에 포커스가 있을 때는 그 요소의 동작을 따른다)
+    if (e.code !== 'Space' || e.target.closest('input, textarea, select, button, a, [contenteditable]')) return;
+    e.preventDefault(); togglePlay();
+  };
+  document.addEventListener('keydown', onKey);
   renderSpeed();
   connect(0);
 }

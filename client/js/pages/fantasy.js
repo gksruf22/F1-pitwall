@@ -47,7 +47,7 @@ async function renderForm() {
         } catch (err) { msg.textContent = err.message; }
         save.disabled = false;
       });
-      mount(slot, ...(getAuth() ? [] : [h('p', { class: 'muted' }, '예측을 저장하려면 로그인이 필요합니다.')]), form);
+      mount(slot, ...(getAuth() ? [] : [h('p', { class: 'muted' }, '예측을 저장하려면 ', h('a', { href: '/login.html?next=/fantasy.html' }, '로그인'), '이 필요합니다.')]), form);
     };
     pick.addEventListener('change', draw);
     mount(formBox, block('예측하기', h('div', { class: 'stack' }, pick, slot)));
@@ -56,7 +56,7 @@ async function renderForm() {
 }
 
 function renderMine() {
-  if (!getAuth()) return mount(mineBox, emptyState('로그인하면 내 예측과 점수를 볼 수 있습니다.'));
+  if (!getAuth()) return mount(mineBox, h('div', { class: 'state' }, h('p', null, '로그인하면 내 예측과 점수를 볼 수 있습니다.'), h('a', { class: 'btn', href: '/login.html?next=/fantasy.html' }, '로그인')));
   load(mineBox, () => send('GET', `/fantasy/me${season ? `?season=${season}` : ''}`), ({ predictions }) => {
     if (!predictions.length) return emptyState('아직 예측이 없습니다.');
     return table([
