@@ -313,6 +313,11 @@ canvas.track { width: 100%; display: block; background: var(--surface); border: 
 
 /* 게시판 */
 .field textarea { resize: vertical; line-height: 1.6; }
+.pw-wrap { position: relative; display: grid; }
+.pw-wrap input { padding-right: 44px; }
+.pw-toggle { position: absolute; top: 0; right: 0; bottom: 0; width: 44px; display: grid; place-items: center; background: none; border: 0; color: var(--muted); cursor: pointer; }
+.pw-toggle:hover, .pw-toggle[aria-pressed='true'] { color: var(--text); }
+.pw-toggle:focus-visible { outline: 2px solid var(--text); outline-offset: -4px; border-radius: var(--radius); }
 .post-body { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; margin: 0; }
 .feed.comments li { display: block; }
 .form > button { justify-self: start; }
