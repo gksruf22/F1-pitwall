@@ -46,11 +46,11 @@ function paceView(d) {
   const groups = withPace.map((x) => ({ label: x.code ?? x.name, color: color(x), values: x.times.filter((t) => t != null) }));
   return [
     block('최속 랩 Top 20', topTable, `기준 최속 랩 ${lapTime(d.referenceMs)}`),
-    block('Race Pace', boxPlot({ groups, format: lapTime, title: '드라이버별 레이스 페이스 박스플롯' }), '중앙값이 빠른 순'),
-    block('Lap Times', stripPlot({ groups, format: lapTime, title: '드라이버별 랩타임 분포' })),
-    block('Race Pace Evolution', lineChart({ series: toSeries('times'), xLabels: lapNumbers, visible: front, format: lapTime, title: '랩별 랩타임 선 차트', auto: true, asc: true, left: 76 }), '범례를 눌러 드라이버를 켜고 끕니다'),
-    block('Position Evolution', lineChart({ series: toSeries('positions'), xLabels: lapNumbers, visible: front, format: (v) => (v >= 1 ? `${v}위` : ''), title: '랩별 순위 선 차트', invert: true })),
-    block('Gap to Leader', lineChart({ series: toSeries('gaps'), xLabels: lapNumbers, visible: front, format: (v) => sec(v), title: '선두 대비 갭 선 차트', invert: true, left: 76 }), '선두와의 누적 시간 차'),
+    block('레이스 페이스', boxPlot({ groups, format: lapTime, title: '드라이버별 레이스 페이스 박스플롯' }), '중앙값이 빠른 순'),
+    block('랩타임 분포', stripPlot({ groups, format: lapTime, title: '드라이버별 랩타임 분포' })),
+    block('랩타임 추이', lineChart({ series: toSeries('times'), xLabels: lapNumbers, visible: front, format: lapTime, title: '랩별 랩타임 선 차트', auto: true, asc: true, left: 76 }), '범례를 눌러 드라이버를 켜고 끕니다'),
+    block('순위 추이', lineChart({ series: toSeries('positions'), xLabels: lapNumbers, visible: front, format: (v) => (v >= 1 ? `${v}위` : ''), title: '랩별 순위 선 차트', invert: true })),
+    block('선두와의 갭', lineChart({ series: toSeries('gaps'), xLabels: lapNumbers, visible: front, format: (v) => sec(v), title: '선두 대비 갭 선 차트', invert: true, left: 76 }), '선두와의 누적 시간 차'),
   ];
 }
 

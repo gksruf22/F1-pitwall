@@ -49,7 +49,7 @@ load(body, () => api(`/drivers/${encodeURIComponent(urlParam('id') ?? '')}`, { s
       stat('시즌 순위', `${st.position}위`), stat('포인트', points(st.points)), stat('우승', st.wins),
       stat('선두와 격차', st.gapToLeader ? `-${points(st.gapToLeader)}` : '선두'))
       : (tab === 'profile' ? emptyState('이 시즌의 순위 기록이 없습니다.') : null),
-    tabs([{ key: 'profile', label: '프로필' }, { key: 'stats', label: 'Driver Stats' }], tab, (k) => setUrlParams({ tab: k === 'stats' ? 'stats' : null })),
+    tabs([{ key: 'profile', label: '프로필' }, { key: 'stats', label: '시즌 기록' }], tab, (k) => setUrlParams({ tab: k === 'stats' ? 'stats' : null })),
     tab === 'stats' ? statsBox : h('section', null, h('div', { class: 'section-title' }, h('h2', null, `${d.season} 시즌 결과`)),
       d.results.length ? table(columns, d.results) : emptyState('이 시즌의 결과가 없습니다.')),
   ];

@@ -1,4 +1,4 @@
-// 드라이버 상세의 "Driver Stats" 탭: 요약 4칸, 카드 4개(라운드별 미니 막대), 포인트권 도넛, 순위 분포, 전년 대비 추이, 선두 랩.
+// 드라이버 상세의 "시즌 기록" 탭: 요약 4칸, 카드 4개(라운드별 미니 막대), 포인트권 도넛, 순위 분포, 전년 대비 추이, 선두 랩.
 import { h } from './dom.js';
 import { api } from './api.js';
 import { load, emptyState } from './ui.js';

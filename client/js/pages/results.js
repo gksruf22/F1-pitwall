@@ -2,7 +2,7 @@
 import { h, mount } from '../dom.js';
 import { api, urlParam, setUrlParams } from '../api.js';
 import { mountLayout, sectionTabs, raceTabs } from '../layout.js';
-import { load, table, tabs, colorBar, emptyState, errorState, skeleton } from '../ui.js';
+import { load, table, colorBar, emptyState, errorState, skeleton } from '../ui.js';
 import { teamColor } from '../teams.js';
 import { lapTime, points, SESSION_NAMES } from '../format.js';
 import { aiReportCard } from '../ai-report.js';
@@ -61,14 +61,17 @@ async function init() {
     const select = h('select', { 'aria-label': '레이스 선택' }, finished.map((r) =>
       h('option', { value: r.id, selected: r.id === race.id }, `R${r.round} ${r.name}`)));
     select.addEventListener('change', () => setUrlParams({ race: select.value, session: null }));
-    mount(head, h('div', null, h('h1', null, race.name), h('div', { class: 'sub' }, `${race.circuit_name ?? ''} · ${race.season} 시즌 ${race.round}라운드`)), select);
     mount(nav, raceTabs('results', race));
 
     const types = (race.sessions ?? []).map((x) => x.type).filter((t) => t !== 'SQ');
     const order = ['R', 'Q', 'S'].filter((t) => types.includes(t));
-    const tabBar = tabs(order.map((t) => ({ key: t, label: SESSION_NAMES[t] })), type, (t) => setUrlParams({ session: t }));
+    // 세션 선택은 세 번째 탭 줄 대신 헤더의 버튼 묶음으로 둔다(탭은 일정·결과·순위 → 레이스 두 단계만).
+    const seg = h('div', { class: 'seg', role: 'group', 'aria-label': '세션' }, order.map((t) =>
+      h('button', { type: 'button', 'aria-pressed': String(t === type), onclick: () => setUrlParams({ session: t }) }, SESSION_NAMES[t])));
+    mount(head, h('div', null, h('h1', null, race.name), h('div', { class: 'sub' }, `${race.circuit_name ?? ''} · ${race.season} 시즌 ${race.round}라운드`)),
+      h('div', { class: 'ctl' }, select, seg));
     const content = h('div');
-    mount(body, tabBar, content, ...(type === 'R' ? [aiReportCard(race.id)] : []));
+    mount(body, content, ...(type === 'R' ? [aiReportCard(race.id)] : []));
     await load(content, () => api(`/races/${race.id}/results`, { session: type }), ({ results }) =>
       results.length ? table(type === 'Q' ? qualiColumns(results) : raceColumns, results) : emptyState('이 세션의 결과가 없습니다.'));
   } catch (err) {
